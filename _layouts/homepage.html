@@ -86,6 +86,9 @@
           <a href="{{ site.twitter }}"><i class="fab fa-x-twitter" aria-hidden="true"></i>X<span>↗</span></a>
           {% endif %}
         </nav>
+
+        <!-- Filled from the page's section headings by assets/js/section-nav.js -->
+        <nav class="toc" aria-label="On this page" hidden></nav>
       </header>
       <section>
 
@@ -98,6 +101,7 @@
       </section>
     </div>
     <script src="{{ "/assets/js/scale.fix.js" | relative_url }}"></script>
+    <script src="{{ "/assets/js/section-nav.js" | relative_url }}"></script>
     <script src="{{ "/assets/js/research-loop.js" | relative_url }}"></script>
     <script src="{{ "/assets/js/pub-anim.js" | relative_url }}"></script>
     <script src="{{ "/assets/js/pub-anim/acid.js" | relative_url }}"></script>

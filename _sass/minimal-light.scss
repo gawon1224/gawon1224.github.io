@@ -156,6 +156,43 @@ header .links span {
   color: var(--muted);
 }
 
+/* Section list under the profile links; the current section is highlighted */
+header .toc {
+  display: grid;
+  margin-top: 10px;
+  border-left: 1px solid var(--line);
+  font-size: 13.5px;
+}
+
+header .toc a {
+  margin-left: -1px;
+  padding: 3px 0 3px 12px;
+  border-left: 2px solid transparent;
+  color: var(--muted);
+  transition: color .2s, border-color .2s;
+}
+
+header .toc a:hover {
+  color: var(--fg);
+  text-decoration: none;
+}
+
+header .toc a.on {
+  border-left-color: var(--accent);
+  color: var(--accent);
+  font-weight: 500;
+}
+
+section h2 {
+  scroll-margin-top: 24px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
 /* ---------- Main column ---------- */
 
 section {
@@ -260,6 +297,10 @@ section ul li::marker {
   }
 
   header .links .cv-label {
+    display: none;
+  }
+
+  header .toc {
     display: none;
   }
 
