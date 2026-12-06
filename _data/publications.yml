@@ -9,6 +9,7 @@ main:
     pdf: https://kdwonn.github.io/dpc/assets/paper/DPC.pdf
     code: https://github.com/kdwonn/DPC
     page: https://kdwonn.github.io/dpc/
+    role: "Built a DROID-style setup with ROS teleoperation from scratch on a Franka Research 3 arm and deployed DPC-WAM."
     anim: dpc
 
   - title: "ACID: Action Consistency via Inverse Dynamics for Planning with World Models"
@@ -19,6 +20,7 @@ main:
     arxiv: https://arxiv.org/abs/2607.02403
     # code: https://github.com/gawon1224/your-repo
     page: https://gawon1224.github.io/ACID/
+    role: "Developed the method, ran all experiments and wrote the paper; built the real-robot system on an AgileX PiPER arm, from teleoperation to policy deployment."
     # bibtex: assets/files/your-paper.txt
     image: ./assets/img/ACID_teaser.png
     anim: acid
@@ -32,6 +34,7 @@ main:
     arxiv: https://arxiv.org/abs/2603.05438
     # code: https://github.com/gawon1224/your-repo
     page: https://kdwonn.github.io/CompACT/
+    role: "Designed and ran the closed-loop manipulation experiments, testing robot control with the compact tokens."
     # bibtex: assets/files/your-paper.txt
     image: ./assets/img/CompACT_teaser.png
     anim: compact8
@@ -54,6 +57,7 @@ main:
     # page: https://gawon1224.github.io/your-project-page/
     # bibtex: assets/files/your-paper.txt
     image: ./assets/img/Detail_caption_teaser.png
+    role: "Contributed to the pipeline design and the paper's presentation, including figures and writing."
     anim: caption
 
   - title: "Enhancing visual classification using comparative descriptors"
@@ -66,6 +70,7 @@ main:
     # page: https://gawon1224.github.io/your-project-page/
     # bibtex: assets/files/your-paper.txt
     image: ./assets/img/Comparative_teaser.png
+    role: "Designed and ran a reverse QA experiment verifying that the descriptors identify their class among similar classes."
     anim: comparative
     # notes: Under Review
 

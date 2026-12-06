@@ -12,6 +12,7 @@
   <div class="pub-body">
     <div class="title">{% if link.pdf %}<a href="{{ link.pdf }}">{{ link.title }}</a>{% else %}{{ link.title }}{% endif %}</div>
     <div class="author">{{ link.authors }}</div>
+    {% if link.role %}<p class="role-line"><span>My role</span>{{ link.role }}</p>{% endif %}
     <div class="links">
       {% if link.conference_short %}<span class="venue">{{ link.conference_short }}</span>{% endif %}
       {% if link.pdf %}<a href="{{ link.pdf }}" target="_blank" rel="noopener">Paper</a>{% endif %}

@@ -49,6 +49,24 @@
   font-weight: 600;
 }
 
+/* What I did on the paper (role in _data/publications.yml), from the CV. */
+.pub .role-line {
+  margin: 6px 0 0;
+  padding-left: 9px;
+  border-left: 2px solid var(--accent-soft);
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--fg);
+}
+
+.pub .role-line span {
+  margin-right: 6px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--accent);
+}
+
 .pub .links {
   display: flex;
   flex-wrap: wrap;
