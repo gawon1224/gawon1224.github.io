@@ -14,8 +14,8 @@ main:
 
   - title: "ACID: Action Consistency via Inverse Dynamics for Planning with World Models"
     authors: <strong>Gawon Seo</strong>, Dongwon Kim<sup>&dagger;</sup>, Suha Kwak<sup>&dagger;</sup> (&dagger; Corresponding author)
-    conference_short: arXiv 2026
-    conference: arXiv preprint.
+    conference_short: Preprint 2026
+    conference: Preprint.
     pdf: https://arxiv.org/pdf/2607.02403
     arxiv: https://arxiv.org/abs/2607.02403
     # code: https://github.com/gawon1224/your-repo
@@ -49,8 +49,8 @@ main:
 
   - title: "Generating Accurate and Detailed Captions for High-Resolution Images"
     authors: Hankyeol Lee, <strong>Gawon Seo</strong>, Kyounggyu Lee, Dogun Kim, Kyungwoo Song, Jiyoung Jung
-    conference_short: arXiv 2025
-    conference: arXiv preprint.
+    conference_short: Preprint 2025
+    conference: Preprint.
     pdf: https://arxiv.org/pdf/2510.27164
     arxiv: https://arxiv.org/abs/2510.27164
     # code: https://github.com/gawon1224/your-repo
