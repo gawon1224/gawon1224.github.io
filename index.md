@@ -9,7 +9,7 @@ I am a 2nd year M.S. student in the [Computer Vision Lab at POSTECH](https://cvl
 
 ## Research Direction
 
-Embodied agents whose learned models of their environment can be trusted at the moment they act:
+**Embodied agents whose learned models of their environment can be trusted at the moment they act:**
 
 - **Representation** — What should an agent represent so its predictions are fast enough to act on and legible enough to check?
 - **Verification** — How can an agent know which of its predictions to trust before it acts?
