@@ -81,7 +81,7 @@ header {
   align-self: start;
   display: grid;
   gap: 14px;
-  padding: 64px 0 40px;
+  padding: 40px 0 40px;
 }
 
 header .avatar {
@@ -160,11 +160,11 @@ header .links span {
 
 section {
   min-width: 0;
-  padding: 64px 0 48px;
+  padding: 40px 0 48px;
 }
 
 section h2 {
-  margin: 44px 0 14px;
+  margin: 26px 0 10px;
   font-family: var(--font-display);
   font-size: 23px;
   font-weight: 600;
@@ -195,7 +195,7 @@ section ul li::marker {
   padding: 0;
   margin: 0;
   display: grid;
-  gap: 6px;
+  gap: 4px;
 }
 
 .news li {
@@ -268,14 +268,14 @@ section ul li::marker {
   }
 
   section h2 {
-    margin-top: 36px;
+    margin-top: 28px;
   }
 }
 
 /* ---------- Research Direction: cards with a verification loop ---------- */
 
 .rd-flow {
-  margin: 4px 0 8px;
+  margin: 0;
 }
 
 .rd-row {
@@ -367,7 +367,7 @@ section ul li::marker {
 /* Return line from Self-improvement back to Verification */
 .rd-back {
   position: relative;
-  height: 40px;
+  height: 30px;
   margin-left: calc((100% - 68px) / 3 * 1.5 + 34px);
   margin-right: calc((100% - 68px) / 6);
 }

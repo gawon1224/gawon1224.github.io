@@ -28,6 +28,7 @@ I am a 2nd year M.S. student in the [Computer Vision Lab at POSTECH](https://cvl
     <div class="rd-card">
       <h3>Self-improvement</h3>
       <p>How can an agent improve by exploring where those predictions fail?</p>
+      <span class="rd-rel">→ ongoing work</span>
     </div>
   </div>
   <div class="rd-back" aria-hidden="true">
@@ -40,6 +41,8 @@ I am a 2nd year M.S. student in the [Computer Vision Lab at POSTECH](https://cvl
   </div>
 </div>
 
+{% include_relative _includes/publications.md %}
+
 ## News
 
 <ul class="news">
@@ -49,7 +52,5 @@ I am a 2nd year M.S. student in the [Computer Vision Lab at POSTECH](https://cvl
   <li><time datetime="2025-02">2025.02</time><span>Started my master's degree in Computer Science and Engineering at POSTECH Computer Vision Lab</span></li>
   <li><time datetime="2025-02">2025.02</time><span>Our paper on visual classification with comparative descriptors is accepted to <b>WACV 2025</b></span></li>
 </ul>
-
-{% include_relative _includes/publications.md %}
 
 {% include_relative _includes/services.md %}
