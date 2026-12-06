@@ -11,9 +11,34 @@ I am a 2nd year M.S. student in the [Computer Vision Lab at POSTECH](https://cvl
 
 **Embodied agents whose learned models of their environment can be trusted at the moment they act:**
 
-- **Representation** — What should an agent represent so its predictions are fast enough to act on and legible enough to check?
-- **Verification** — How can an agent know which of its predictions to trust before it acts?
-- **Self-improvement** — How can an agent improve by exploring where those predictions fail?
+<div class="rd-flow" aria-label="Research directions: representation underlies a loop between verification and self-improvement">
+  <div class="rd-row">
+    <div class="rd-card">
+      <h3>Representation</h3>
+      <p>What should an agent represent so its predictions are fast enough to act on and legible enough to check?</p>
+      <span class="rd-rel">→ <a href="https://kdwonn.github.io/CompACT/">Planning in 8 tokens</a></span>
+    </div>
+    <div class="rd-link" aria-hidden="true"><svg width="26" height="12" viewBox="0 0 26 12"><path class="rd-track rd-dashed" d="M1 6H21"/><path class="rd-head" d="M20 3l4 3-4 3z"/><path class="rd-pulse" pathLength="100" d="M1 6H23"/></svg></div>
+    <div class="rd-card">
+      <h3>Verification</h3>
+      <p>How can an agent know which of its predictions to trust before it acts?</p>
+      <span class="rd-rel">→ <a href="https://gawon1224.github.io/ACID/">ACID</a></span>
+    </div>
+    <div class="rd-link" aria-hidden="true"><svg width="26" height="12" viewBox="0 0 26 12"><path class="rd-track" d="M1 6H21"/><path class="rd-head" d="M20 3l4 3-4 3z"/><path class="rd-pulse" pathLength="100" d="M1 6H23"/></svg></div>
+    <div class="rd-card">
+      <h3>Self-improvement</h3>
+      <p>How can an agent improve by exploring where those predictions fail?</p>
+    </div>
+  </div>
+  <div class="rd-back" aria-hidden="true">
+    <svg viewBox="0 0 100 40" preserveAspectRatio="none">
+      <path class="rd-track" vector-effect="non-scaling-stroke" d="M100 0V26Q100 34 92 34H8Q0 34 0 26V2"/>
+      <path class="rd-pulse" vector-effect="non-scaling-stroke" pathLength="100" d="M100 0V26Q100 34 92 34H8Q0 34 0 26V2"/>
+    </svg>
+    <i class="rd-tip"></i>
+    <span>↺ loop</span>
+  </div>
+</div>
 
 ## News
 

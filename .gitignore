@@ -9,3 +9,6 @@ git-update.sh
 # ACID local backups (not deployed)
 ACID/static/videos/lewm/_orig_backup/
 ACID/static/figures/*.orig.png
+
+# Local video files at the repo root (not deployed)
+/*.mp4
