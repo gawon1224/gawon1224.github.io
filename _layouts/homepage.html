@@ -14,6 +14,22 @@
     <link rel="canonical" href="{{ site.canonical }}"/>
     {% endif %}
 
+    <!-- Link previews (KakaoTalk, Slack, LinkedIn, X, ...) -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="{{ site.title }}">
+    <meta property="og:title" content="{{ site.title }} | {{ site.affiliation }}">
+    <meta property="og:description" content="{{ site.description }}">
+    {% if site.canonical %}
+    <meta property="og:url" content="{{ site.canonical }}">
+    {% if site.avatar %}
+    <meta property="og:image" content="{{ site.canonical }}{{ site.avatar | remove_first: './' }}">
+    <meta property="og:image:alt" content="{{ site.title }}">
+    {% endif %}
+    {% endif %}
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="{{ site.title }} | {{ site.affiliation }}">
+    <meta name="twitter:description" content="{{ site.description }}">
+
     <meta name="color-scheme" content="light only">
     <link rel="icon" href="{{ site.favicon }}?v=2" type="image/png" />
 

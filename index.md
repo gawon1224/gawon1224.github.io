@@ -18,6 +18,7 @@ I am a 2nd year M.S. student in the [Computer Vision Lab at POSTECH](https://cvl
 ## News
 
 <ul class="news">
+  <li><time datetime="2026-07">2026.07</time><span>Our paper on action consistency via inverse dynamics for planning with world models (<i>ACID</i>) is released on <b>arXiv</b></span></li>
   <li><time datetime="2026-02">2026.02</time><span>Our paper on a compact discrete tokenizer for planning with latent world models (<i>Planning in 8 tokens</i>) is accepted to <b>CVPR 2026</b></span></li>
   <li><time datetime="2025-09">2025.09</time><span>Our paper on compact world-model tokenization for robot planning (<i>Planning in 16 tokens</i>) is accepted to <b>CoRLW 2025</b> (Learning to Simulate Robot Worlds)</span></li>
   <li><time datetime="2025-02">2025.02</time><span>Started my master's degree in Computer Science and Engineering at POSTECH Computer Vision Lab</span></li>
