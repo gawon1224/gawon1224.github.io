@@ -399,13 +399,15 @@
   .th-parts .par::marker { color: var(--par); } .th-parts .perp::marker { color: var(--perp); }
   .th-parts b { font-family: var(--math); font-style: italic; font-weight: 600; }
   .th-fig { margin: 0; }
-  /* one robot-scene width for every animation: --scene per panel */
-  .th-block { --scene: 320px; }
+  /* same on-screen robot size in both GIFs: the pot is 45px wide in the 960px pair GIF and 59px in the 720px single GIF,
+     so the single GIF is shown at (720/960)·(45/59) ≈ 0.572 of the pair's width */
+  .th-block { --pair: 640px; --single: calc(var(--pair) * .572); }
   .th-grid.top { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
-  .th-grid.low { grid-template-columns: minmax(0, 1fr) var(--scene); gap: 40px; }
-  .th-anim { width: 100%; max-width: var(--scene); justify-self: center; }
-  .th-anim.pair { max-width: calc(2 * var(--scene)); margin: 22px auto 0; }
+  .th-grid.low { grid-template-columns: minmax(0, 1fr) var(--single); gap: 40px; }
+  .th-anim { width: 100%; max-width: var(--single); justify-self: center; }
+  .th-anim.pair { max-width: var(--pair); margin: 22px auto 0; }
   .th-anim.pair img.gif { margin-top: 0; }
+  @media (max-width: 900px) { .th-block { --pair: min(640px, calc(100vw - 40px)); } }
   .th-defs p, .th-parts li, .th-take li, .th-fig figcaption { text-wrap: pretty; }
   .th-grid.low .th-fig img.gif { margin-top: 0; }
   .th-fig img { display: block; width: 100%; height: auto; }
