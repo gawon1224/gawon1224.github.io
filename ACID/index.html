@@ -363,6 +363,23 @@
   .rplot svg text { font-size: 16px; }
   .rplot svg text.v { font: 600 18px var(--mono); }
   @media (max-width: 860px) { .rtask.with-plot { grid-template-columns: minmax(0, 1fr); } .rplot svg { max-width: 360px; } }
+  /* phones */
+  @media (max-width: 640px) {
+    .card { padding: 16px; }
+    .steps-seg button { white-space: nowrap; padding: 6px 10px; font-size: 13px; }
+    section .th-eq { white-space: normal; gap: 8px; font-size: 15.5px; align-items: baseline; }
+    section .th-eq > span:last-child { min-width: 0; }
+    .rail-head { flex-direction: column; align-items: stretch; gap: 8px; }
+    .rail-ctl { align-self: flex-end; }
+    .rtask .hd { flex-wrap: wrap; row-gap: 2px; }
+    .rvids { display: flex !important; overflow-x: auto; scroll-snap-type: x mandatory; gap: 10px; padding-bottom: 6px; scrollbar-width: thin; }
+    .rvids .rv { flex: 0 0 80%; scroll-snap-align: start; }
+    .rplot { align-items: center; }
+    .stat-row { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 8px; }
+    .stat-row .stat { padding: 8px 10px; }
+    .stat-row .stat span { font-size: 11.5px; line-height: 1.35; }
+    .stat-row .stat b { font-size: 18px; }
+  }
 
   /* theory, following the defense slides */
   :root { --par: #1b7f3b; --perp: #a21caf; }
