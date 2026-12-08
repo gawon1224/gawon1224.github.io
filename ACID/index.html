@@ -12,18 +12,20 @@
 <meta property="og:title" content="ACID: Action Consistency via Inverse Dynamics for Planning with World Models">
 <meta property="og:description" content="A decision-time planning cost that verifies each predicted transition is realizable via cycle action consistency.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Sans:wght@500;600&family=IBM+Plex+Mono:wght@400;500&family=STIX+Two+Text:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/academicons/1.8.6/css/academicons.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
 <style>
   :root {
     --bg: #f6f7f9;
     --card: #ffffff;
     --ink: #0f172a;
-    --ink-2: #475569;
+    --ink-2: #636a78;
     --ink-3: #94a3b8;
     --line: #e2e8f0;
     --orig: #a3abb8;
-    --ours: #2556d6;
-    --ours-soft: #e9efff;
+    --ours: #2f6db5;
+    --ours-soft: #e8f0fa;
     --idm: #e07b2e;
     --idm-soft: #fdf0e6;
     --good: #15803d;
@@ -109,7 +111,7 @@
   .step h4 { margin: 0 0 4px; font: 700 18px/1.3 var(--sans); }
   .step p { margin: 0; font-size: 16px; color: var(--ink-2); }
   .step.on { border-color: var(--ink); box-shadow: 0 1px 0 var(--ink); }
-  .cyc-svg { position: sticky; top: 80px; }
+  .cyc-svg { position: sticky; top: 72px; }
   .cyc-svg svg { width: 100%; height: auto; display: block; }
   .cyc-svg .dim { opacity: .15; transition: opacity .35s; }
   .eq { font: 500 17px/1.4 var(--mono); text-align: center; padding: 12px 0 2px; color: var(--ink); }
@@ -249,30 +251,214 @@
     .metric-row.three, .metric-row.two, .cd-pair { grid-template-columns: 1fr; }
   }
 </style>
+<style>
+  /* ---------- homepage tokens (gawon1224.github.io) ---------- */
+  :root {
+    --bg: #ffffff; --card: #ffffff; --ink: #20232a; --ink-2: #636a78; --ink-3: #9aa0ab; --line: #e6e8ee; --grid: #eef0f4;
+    --orig: #b7bcc6; --ours: #b0154f; --ours-soft: #f7e8ee;
+    --wm: #2f6db5; --idm: #e07b2e; --idm-soft: #fdf0e6;
+    --good: #1f7a4d; --bad: #8a909b;
+    --m1: #b0154f; --m2: #3d5a80; --m3: #c98a1b;
+    --sans: 'Public Sans', system-ui, -apple-system, sans-serif;
+    --display: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+    --mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+    --math: 'STIX Two Text', 'Times New Roman', serif;
+  }
+  body { font-size: 16px; line-height: 1.65; -webkit-font-smoothing: antialiased; }
+  a { color: var(--ours); text-decoration: none; }
+  a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  h1 { font: 600 clamp(28px, 3.3vw, 38px)/1.15 var(--display); letter-spacing: -.01em; }
+  h2 { font: 600 24px/1.25 var(--display); letter-spacing: 0; }
+  h3.sub { font: 600 19px/1.3 var(--display); letter-spacing: 0; }
+  .step h4, .tchart h4, .pipe-side h4, .rcard .hd b, .rtask .hd b, .cd-pair h5, .cd-trio h5, .chart h4, .side h4, .f3-head { font-family: var(--display); font-weight: 600; letter-spacing: 0; }
+  .chart h4 { margin: 0 0 2px; font-size: 17px; }
+  .cd-trio h5 { margin: 0 0 2px; font-size: 15px; }
+  p.lead { font-size: 17px; }
+  .card, .rcard, .rv { border-radius: 8px; }
+  .pill { background: none; border: 1px solid var(--ours); border-radius: 4px; font: 500 12px var(--mono); padding: 2px 8px; }
+  .btn { border-radius: 6px; font-family: var(--sans); font-weight: 500; }
+  .btn.p { background: var(--ours); border-color: var(--ours); }
+  .steps-seg { border-radius: 8px; }
+  .steps-seg button { font-family: var(--mono); font-size: 14px; border-radius: 6px; }
+  .steps-seg button.on, .chip.on { background: var(--ours-soft); color: var(--ours); border-color: var(--ours-soft); }
+  .step { border-radius: 8px; border-top: 3px solid var(--line); }
+  .step.on { border-color: var(--line); border-top-color: var(--ours); box-shadow: none; background: linear-gradient(var(--ours-soft), var(--card) 70%); }
+  .algo { font-family: var(--mono); }
+  .algo li.on { background: var(--ours-soft); color: var(--ink); }
+  .algo li.on::before { color: var(--ours); }
+  .pipe-prog i.on { background: var(--ours); }
+  .pipe-prog i.done { background: #c9ccd4; }
+  .f3-pair.orig { background: #f3f4f6; }
+  .f3-pair.ours { background: var(--ours-soft); }
+  .key div:nth-child(1) { border-color: var(--orig); }
+  .key div:nth-child(2) { border-color: var(--ours); }
+  .verdict { font-family: var(--sans); }
+  .verdict.fail { background: var(--bad); }
+  .verdict.ok { background: var(--good); }
+  .b-ink { color: var(--wm); } .o-ink { color: var(--idm); }
+  .tchart text, .chart text { font-family: var(--sans); }
+  .tchart text.d { fill: var(--ours); }
+  .rcard .cdv.u { color: var(--ours); }
+  .rv.win { border-color: var(--ours); box-shadow: 0 0 0 1px var(--ours); }
+  .rtrack i.u { background: var(--ours); }
+  pre { background: #f7f8fa; color: var(--ink); border: 1px solid var(--line); border-radius: 8px; }
+  .tip { background: var(--ink); font-family: var(--sans); }
+  .note { color: var(--ink-2); }
+  .authors a { color: var(--ink); }
+  dialog::backdrop { background: rgba(32,35,42,.6); }
+
+  .res-ctl { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 14px; }
+
+  /* theory */
+  .theory { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 20px; margin-top: 20px; align-items: start; }
+  .geo-hd { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; font-family: var(--display); }
+  .geo-hd .steps-seg button { font-size: 12.5px; padding: 5px 9px; }
+  .geo svg { width: 100%; height: auto; display: block; touch-action: none; cursor: crosshair; user-select: none; }
+  .geo svg text { font: italic 15px var(--math); }
+  .geo-read { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 6px; }
+  .geo-read div { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+  .geo-read div.hot { border-color: var(--ours); background: var(--ours-soft); }
+  .geo-read span { display: block; font-size: 13px; line-height: 1.35; color: var(--ink-2); }
+  .geo-read b { font: 500 18px var(--mono); }
+  .props { display: grid; gap: 12px; }
+  .prop { border: 1px solid var(--line); border-left: 3px solid var(--ours); border-radius: 8px; padding: 12px 16px; }
+  .prop .tag { font: 500 12px var(--mono); color: var(--ours); }
+  .prop .math { font: italic 19px/1.5 var(--math); margin: 4px 0 6px; overflow-x: auto; white-space: nowrap; }
+  .prop .math .ov { border-top: 1px solid currentColor; padding-top: 1px; }
+  .prop p { margin: 0; font-size: 15px; line-height: 1.55; color: var(--ink-2); }
+  .prop.blind { border-left-color: var(--orig); }
+  .prop.blind .tag { color: var(--ink-2); }
+
+  /* analysis */
+  .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 18px 0 16px; }
+  .stat { border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; }
+  .stat span { display: block; font-size: 13.5px; color: var(--ink-2); }
+  .stat b { font: 600 24px/1.3 var(--display); color: var(--ink); }
+  .cd-trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .qk { font: 500 13px var(--mono); color: var(--ours); margin: 0 0 4px; letter-spacing: .01em; }
+  .qk b { font-weight: 600; margin-right: 4px; }
+  .qgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
+  .qcard { display: block; border: 1px solid var(--line); border-top: 3px solid var(--line); border-radius: 8px; padding: 14px 18px; color: inherit; transition: border-color .2s, background .2s; }
+  .qcard:hover { text-decoration: none; border-top-color: var(--ours); background: linear-gradient(var(--ours-soft), #fff 70%); }
+  .qcard h4 { margin: 4px 0 6px; font: 600 17px/1.35 var(--display); color: var(--ink); }
+  .qcard p { margin: 0; font-size: 15px; color: var(--ink-2); }
+  .an-wide + .an-wide { margin-top: 16px; }
+  .q-call { align-self: center; border-left: 2px solid var(--ours-soft); padding-left: 14px; font-size: 15px; color: var(--ink-2); }
+  .q-call p { margin: 0 0 10px; } .q-call b { display: block; color: var(--ink); font-family: var(--display); font-weight: 600; }
+  .qwide { grid-column: 1 / -1; }
+  @media (max-width: 720px) { .qgrid { grid-template-columns: 1fr; } }
+  .an-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+  @media (max-width: 960px) { .theory, .an-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 640px) { .cd-trio, .stat-row, .geo-read { grid-template-columns: 1fr; } }
+
+
+  .rtask.with-plot { display: grid; grid-template-columns: minmax(0, 3fr) minmax(200px, 1fr); column-gap: 14px; align-items: stretch; }
+  .rtask.with-plot .hd { grid-column: 1 / -1; }
+  .rtask.with-plot .rvids { margin-top: 10px; }
+  .rplot { margin-top: 10px; display: flex; flex-direction: column; }
+  .rplot svg { margin-top: auto; }
+  .rplot h4 { font-size: 16px !important; }
+  .rplot svg text { font-size: 16px; }
+  .rplot svg text.v { font: 600 18px var(--mono); }
+  @media (max-width: 860px) { .rtask.with-plot { grid-template-columns: minmax(0, 1fr); } .rplot svg { max-width: 360px; } }
+
+  /* theory, following the defense slides */
+  :root { --par: #1b7f3b; --perp: #a21caf; }
+  .th-block { margin-top: 30px; }
+  .th-block h3.sub { margin: 0 0 12px; }
+  .th-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 32px; align-items: start; }
+  .th-grid.low { margin-top: 18px; align-items: center; }
+  .th-defs { display: grid; gap: 20px; }
+  .th-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+  .th-h b { font: 600 18px var(--display); }
+  .th-h .m, .th-eq { font: italic 18px/1.5 var(--math); }
+  .th-def p { margin: 2px 0 0; font-size: 15px; color: var(--ink-2); }
+  .th-parts { margin: 6px 0 0; padding-left: 1.2em; font-size: 15.5px; }
+  .th-parts li { margin-bottom: 4px; }
+  .th-parts .par, .th-cap2 .par { color: var(--par); }
+  .th-parts .perp, .th-cap2 .perp { color: var(--perp); }
+  .th-parts .par::marker { color: var(--par); } .th-parts .perp::marker { color: var(--perp); }
+  .th-parts b { font-family: var(--math); font-style: italic; font-weight: 600; }
+  .th-fig { margin: 0; }
+  .th-fig img { display: block; width: 100%; height: auto; }
+  .th-fig img.gif { border-radius: 8px; margin-top: 10px; }
+  .th-cap2 { display: grid; grid-template-columns: 1fr 1fr; text-align: center; margin-top: 4px; font: italic 16px var(--math); }
+  .th-fig figcaption { margin-top: 8px; font-size: 14.5px; color: var(--ink-2); }
+  .th-prop { border: 1px solid var(--line); border-left: 3px solid var(--ours); border-radius: 8px; padding: 14px 20px; }
+  .th-prop p { margin: 0; }
+  .th-eq { display: flex; justify-content: center; gap: 18px; font-size: 21px; margin-top: 6px; overflow-x: auto; white-space: nowrap; }
+  .th-eq .n { font-style: normal; min-width: 28px; text-align: right; }
+  .th-eq .ov { border-top: 1px solid currentColor; padding-top: 1px; }
+  .th-legend { text-align: center; font-size: 13.5px; color: var(--ink-2); margin-top: 4px !important; }
+  .th-take { margin: 0; padding-left: 1.2em; display: grid; gap: 10px; font-size: 16px; }
+  .th-take.wide { margin-top: 14px; }
+  .th-take .n { font-family: var(--math); margin-right: 4px; }
+  @media (max-width: 900px) { .th-grid { grid-template-columns: 1fr; gap: 18px; } .th-eq { font-size: 17px; justify-content: flex-start; } }
+
+  html { scroll-padding-top: 24px; }
+  .shell { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 48px; max-width: 1320px; margin: 0 auto; padding: 0 32px; }
+  .side { position: sticky; top: 0; align-self: start; display: grid; gap: 14px; padding: 40px 0; max-height: 100vh; overflow-y: auto; scrollbar-width: none; }
+  .side .back { font-size: 13.5px; color: var(--ink-2); }
+  .side .back:hover { color: var(--ours); text-decoration: none; }
+  .side .role { margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--ink-2); }
+  .side .mail { font: 12.5px var(--mono); color: var(--ink-2); }
+  .side .links { display: grid; margin-top: 4px; font-size: 14.5px; }
+  .side .links a { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--line); color: var(--ink); }
+  .side .links a:hover { color: var(--ours); text-decoration: none; }
+  .side .links i { width: 16px; text-align: center; font-size: 15px; color: var(--ink-2); }
+  .side .links a:hover i { color: inherit; }
+  .side .links span { margin-left: auto; white-space: nowrap; font-size: 12.5px; color: var(--ink-2); }
+  .toc { display: grid; margin-top: 10px; border-left: 1px solid var(--line); font-size: 13.5px; }
+  .toc a { margin-left: -1px; padding: 3px 0 3px 12px; border-left: 2px solid transparent; color: var(--ink-2); transition: color .2s, border-color .2s; }
+  .toc a:hover { color: var(--ink); text-decoration: none; }
+  .toc a.sub { padding-left: 24px; font-size: 13px; }
+  .toc a.on { border-left-color: var(--ours); color: var(--ours); font-weight: 500; }
+  .main { min-width: 0; padding: 40px 0 0; }
+  .main .wrap { max-width: none; padding: 0; }
+  .hero { padding: 0 0 4px; max-width: 860px; }
+  .hero h1 { margin-top: 12px; }
+  section { padding: 44px 0 0; }
+  .cyc-svg { top: 24px !important; }
+  footer { text-align: left; padding: 40px 0 56px; }
+  @media (max-width: 760px) {
+    .shell { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0 20px; }
+    .side { position: static; padding: 28px 0 8px; max-height: none; }
+    .side .links { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; }
+    .toc { display: none; }
+    .main { padding-top: 20px; }
+  }
+
+  .plinks { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin-top: 16px; font-size: 15px; }
+  .plinks a { color: var(--ink); border-bottom: 1px solid var(--line); }
+  .plinks a:hover { color: var(--ours); border-color: var(--ours); text-decoration: none; }
+  .venue { padding: 1px 7px; border: 1px solid var(--ours); border-radius: 4px; font: 500 12px var(--mono); color: var(--ours); }
+
+  .side .mark { font: 600 30px/1.1 var(--display); color: var(--ink); letter-spacing: -.01em; }
+  .side .mark span { color: var(--ours); }
+
+</style>
 </head>
 <body>
-<div class="topbar"><div class="wrap">
-  <a class="logo" href="#">AC<span>ID</span></a>
-  <nav id="nav"><a href="#gap">Realization gap</a><a href="#cycle">Method</a><a href="#results">Results</a><a href="#robot">Real robot</a><a href="#compute">Compute</a><a href="#bib">BibTeX</a></nav>
-  <a class="cta" href="https://arxiv.org/pdf/2607.02403">Paper ↗</a>
-</div></div>
-
-<div class="wrap">
-  <div class="hero">
-    <div>
-      <span class="pill">● Decision-time planning · World models</span>
-      <h1>ACID: Action Consistency via Inverse Dynamics for Planning with World Models</h1>
-      <p>A predicted trajectory can look like it reaches the goal while the real one drifts away. ACID checks every predicted step by asking an inverse dynamics model which action it implies.</p>
-      <div class="authors" id="authors"></div>
-      <div class="authors"><small>¹POSTECH · ²KAIST · †Corresponding authors</small></div>
-      <div class="btns">
-        <a class="btn p" href="https://arxiv.org/pdf/2607.02403">Read the paper</a>
-        <a class="btn" href="https://arxiv.org/abs/2607.02403">arXiv</a>
-        <a class="btn" href="#bib">Cite</a>
-      </div>
-    </div>
+<div class="shell">
+<aside class="side">
+  <a class="back" href="../">← Gawon Seo</a>
+  <div>
+    <div class="mark">AC<span>ID</span></div>
+    <p class="role">Action Consistency via Inverse Dynamics</p>
   </div>
-</div>
+  <span class="mail">arXiv 2607.02403 · 2026</span>
+  <nav class="toc" id="nav" aria-label="On this page"><a href="#gap">Realization gap</a><a href="#cycle">Method</a><a href="#theory">Theory</a><a href="#experiments">Experiments</a><a href="#results" class="sub">Q1 Generality</a><a href="#q2" class="sub">Q2 Hyperparameters</a><a href="#q3" class="sub">Q3 Efficiency</a><a href="#q4" class="sub">Q4 IDM error</a><a href="#analysis" class="sub">Analysis</a><a href="#bib">BibTeX</a></nav>
+</aside>
+<main class="main">
+  <div class="hero">
+    <span class="pill">Decision-time planning · World models</span>
+    <h1>ACID: Action Consistency via Inverse Dynamics for Planning with World Models</h1>
+    <p class="lead">A predicted trajectory can look like it reaches the goal while the real one drifts away. ACID checks every predicted step by asking an inverse dynamics model which action it implies.</p>
+    <div class="authors" id="authors"></div>
+      <div class="authors"><small>¹POSTECH · ²KAIST · †Corresponding authors</small></div>
+    <div class="plinks"><span class="venue">Preprint 2026</span><a href="https://arxiv.org/pdf/2607.02403">Paper</a><a href="https://arxiv.org/abs/2607.02403">arXiv</a><a href="#bib">BibTeX</a></div>
+  </div>
+
 
 <!-- 01 ------------------------------------------------------------------ -->
 <section id="gap"><div class="wrap">
@@ -313,26 +499,26 @@
     <div class="steps" id="steps">
       <div class="step on" data-s="0"><h4>① Roll forward</h4><p>The world model F<sub>θ</sub> predicts the next latent ẑ<sub>t+1</sub> from ẑ<sub>t</sub> and the conditioning action <b class="b-ink">a<sub>t</sub></b>.</p></div>
       <div class="step" data-s="1"><h4>② Infer backward</h4><p>An inverse dynamics model G<sub>ϕ</sub> reads the predicted transition (ẑ<sub>t</sub>, ẑ<sub>t+1</sub>) and infers the action <b class="o-ink">â<sub>t</sub></b> that explains it. A flow-matching decoder; one Euler step is enough.</p></div>
-      <div class="step" data-s="2"><h4>③ Compare</h4><p>If the step is realizable, â<sub>t</sub> recovers a<sub>t</sub>. Otherwise the residual ‖a<sub>t</sub> − â<sub>t</sub>‖² exposes the world model's error. Under locally linear dynamics it bounds that error from both sides (Prop. 1).</p></div>
+      <div class="step" data-s="2"><h4>③ Compare</h4><p>If the step is realizable, â<sub>t</sub> recovers a<sub>t</sub>. Otherwise the residual ‖a<sub>t</sub> − â<sub>t</sub>‖² is the world model's own one-step error, mapped into action space (<a href="#theory">Prop. 1</a>).</p></div>
       <div class="step" data-s="3"><h4>④ Re-rank</h4><p>CEM minimizes c<sub>g</sub> + w<sub>a</sub>c<sub>a</sub>, with a scale-invariant weight w<sub>a</sub> = λ·σ<sub>g</sub>/σ<sub>a</sub> recomputed every iteration. The world model is never retrained.</p></div>
     </div>
     <div class="card cyc-svg">
       <svg viewBox="0 0 500 300" id="cyc" role="img" aria-label="Cycle action consistency diagram">
         <defs>
-          <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#2556d6"/></marker>
+          <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#2f6db5"/></marker>
           <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#e07b2e"/></marker>
         </defs>
-        <g data-k="0 1 2 3"><circle cx="80" cy="150" r="30" fill="#f6f7f9" stroke="#475569"/><text x="80" y="156" text-anchor="middle" font-family="Inter" font-size="18" font-style="italic">ẑ<tspan font-size="12" dy="5">t</tspan></text></g>
-        <g data-k="0 1 2 3"><circle cx="380" cy="150" r="30" fill="#f6f7f9" stroke="#475569"/><text x="380" y="156" text-anchor="middle" font-family="Inter" font-size="18" font-style="italic">ẑ<tspan font-size="12" dy="5">t+1</tspan></text></g>
-        <g data-k="0 3"><path d="M115 130 Q230 70 345 130" fill="none" stroke="#2556d6" stroke-width="2.5" marker-end="url(#ab)"/>
-          <rect x="200" y="78" width="60" height="32" rx="7" fill="#e9efff" stroke="#2556d6"/><text x="230" y="100" text-anchor="middle" font-family="Inter" font-size="16" font-style="italic">F<tspan font-size="11" dy="4">θ</tspan></text></g>
-        <g data-k="0 2 3"><rect x="180" y="16" width="100" height="34" rx="17" fill="#fff" stroke="#2556d6"/><text x="230" y="38" text-anchor="middle" font-family="Inter" font-size="16" font-style="italic" fill="#2556d6">a<tspan font-size="11" dy="4">t</tspan></text>
-          <path d="M230 50 L230 76" stroke="#2556d6" stroke-width="2" marker-end="url(#ab)"/></g>
+        <g data-k="0 1 2 3"><circle cx="80" cy="150" r="30" fill="#fff" stroke="#636a78"/><text x="80" y="156" text-anchor="middle" font-family="IBM Plex Sans" font-size="18" font-style="italic">ẑ<tspan font-size="12" dy="5">t</tspan></text></g>
+        <g data-k="0 1 2 3"><circle cx="380" cy="150" r="30" fill="#fff" stroke="#636a78"/><text x="380" y="156" text-anchor="middle" font-family="IBM Plex Sans" font-size="18" font-style="italic">ẑ<tspan font-size="12" dy="5">t+1</tspan></text></g>
+        <g data-k="0 3"><path d="M115 130 Q230 70 345 130" fill="none" stroke="#2f6db5" stroke-width="2.5" marker-end="url(#ab)"/>
+          <rect x="200" y="78" width="60" height="32" rx="7" fill="#e8f0fa" stroke="#2f6db5"/><text x="230" y="100" text-anchor="middle" font-family="IBM Plex Sans" font-size="16" font-style="italic">F<tspan font-size="11" dy="4">θ</tspan></text></g>
+        <g data-k="0 2 3"><rect x="180" y="16" width="100" height="34" rx="17" fill="#fff" stroke="#2f6db5"/><text x="230" y="38" text-anchor="middle" font-family="IBM Plex Sans" font-size="16" font-style="italic" fill="#2f6db5">a<tspan font-size="11" dy="4">t</tspan></text>
+          <path d="M230 50 L230 76" stroke="#2f6db5" stroke-width="2" marker-end="url(#ab)"/></g>
         <g data-k="1 3"><path d="M345 172 Q230 232 115 172" fill="none" stroke="#e07b2e" stroke-width="2.5" marker-end="url(#ao)"/>
-          <rect x="200" y="190" width="60" height="32" rx="7" fill="#fdf0e6" stroke="#e07b2e"/><text x="230" y="212" text-anchor="middle" font-family="Inter" font-size="16" font-style="italic">G<tspan font-size="11" dy="4">ϕ</tspan></text></g>
-        <g data-k="1 2 3"><path d="M230 224 L230 248" stroke="#e07b2e" stroke-width="2" marker-end="url(#ao)"/><rect x="180" y="250" width="100" height="34" rx="17" fill="#fff" stroke="#e07b2e"/><text x="230" y="272" text-anchor="middle" font-family="Inter" font-size="16" font-style="italic" fill="#e07b2e">â<tspan font-size="11" dy="4">t</tspan></text></g>
-        <g data-k="2 3"><path d="M290 33 C 475 33, 475 267, 290 267" fill="none" stroke="#0f172a" stroke-dasharray="4 5" stroke-width="1.5"/>
-          <rect x="424" y="134" width="68" height="32" rx="6" fill="#0f172a"/><text x="458" y="155" text-anchor="middle" font-family="JetBrains Mono" font-size="12" fill="#fff">‖a−â‖²</text></g>
+          <rect x="200" y="190" width="60" height="32" rx="7" fill="#fdf0e6" stroke="#e07b2e"/><text x="230" y="212" text-anchor="middle" font-family="IBM Plex Sans" font-size="16" font-style="italic">G<tspan font-size="11" dy="4">ϕ</tspan></text></g>
+        <g data-k="1 2 3"><path d="M230 224 L230 248" stroke="#e07b2e" stroke-width="2" marker-end="url(#ao)"/><rect x="180" y="250" width="100" height="34" rx="17" fill="#fff" stroke="#e07b2e"/><text x="230" y="272" text-anchor="middle" font-family="IBM Plex Sans" font-size="16" font-style="italic" fill="#e07b2e">â<tspan font-size="11" dy="4">t</tspan></text></g>
+        <g data-k="2 3"><path d="M290 33 C 475 33, 475 267, 290 267" fill="none" stroke="#20232a" stroke-dasharray="4 5" stroke-width="1.5"/>
+          <rect x="424" y="134" width="68" height="32" rx="6" fill="#20232a"/><text x="458" y="155" text-anchor="middle" font-family="IBM Plex Mono" font-size="12" fill="#fff">‖a−â‖²</text></g>
       </svg>
       <div class="eq" id="eq"></div>
     </div>
@@ -365,13 +551,96 @@
   </div>
 </div></section>
 
+
+<!-- 02c theory ----------------------------------------------------------- -->
+<section id="theory"><div class="wrap">
+  <div class="narrow">
+    <h2>Why the residual tracks realizability</h2>
+    <p class="lead">Under locally linear dynamics and an ideal IDM, the action consistency residual is not a heuristic: it is the world model's own one-step error, read out in action space.</p>
+  </div>
+
+  <div class="th-block">
+    <h3 class="sub">Realizability error and its two parts</h3>
+    <div class="th-grid">
+      <div class="th-defs">
+        <div class="th-def"><div class="th-h"><b>Realizability error</b><span class="m">e<sub>t</sub> = ẑ<sub>t+1</sub> − f(ẑ<sub>t</sub>, a<sub>t</sub>)</span></div>
+          <p>f: true latent dynamics. The step is realizable if and only if e<sub>t</sub> = 0.</p></div>
+        <div class="th-def"><div class="th-h"><b>Assumption</b><span class="m">f(z, a) = Az + Ba,&nbsp; B has full column rank</span></div>
+          <p>Locally linear; distinct actions produce distinct latent displacements.</p></div>
+        <div class="th-def"><div class="th-h"><b>Decomposition</b><span class="m">e<sub>t</sub> = e<sub>t</sub><sup>∥</sup> + e<sub>t</sub><sup>⊥</sup></span></div>
+          <ul class="th-parts">
+            <li class="par"><b>e<sub>t</sub><sup>∥</sup> ∈ range(B)</b>: an error some other action could have produced</li>
+            <li class="perp"><b>e<sub>t</sub><sup>⊥</sup> ⊥ range(B)</b>: an error no action can produce</li>
+          </ul></div>
+      </div>
+      <figure class="th-fig">
+        <img src="./static/figures/theory/realizability_geometry.png" alt="Geometry of the realizability error: the ideal IDM projects the predicted state onto the set of reachable states">
+        <img class="gif" src="./static/figures/theory/error_decomposition.gif" alt="Two cases: a wrong-direction prediction changes the inferred action; an object appearing does not">
+        <div class="th-cap2"><span class="par">e<sup>∥</sup>:&nbsp; â ≠ a</span><span class="perp">e<sup>⊥</sup>:&nbsp; â = a</span></div>
+        <figcaption>The ideal IDM G<sup>*</sup>(z, z′) = B<sup>+</sup>(z′ − Az) projects ẑ<sub>t+1</sub> onto the reachable set and reads off the action a<sub>t</sub> + B<sup>+</sup>e<sub>t</sub>.</figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <div class="th-block">
+    <h3 class="sub">The residual is the realizability error in the action space</h3>
+    <div class="th-prop">
+      <p><b>Proposition 1</b> (ideal IDM G<sup>*</sup>). For every predicted transition ẑ<sub>t+1</sub> = F<sub>θ</sub>(ẑ<sub>t</sub>, a<sub>t</sub>),</p>
+      <div class="th-eq"><span class="n">(i)</span><span>a<sub>t</sub> − G<sup>*</sup>(ẑ<sub>t</sub>, ẑ<sub>t+1</sub>) &nbsp;=&nbsp; −B<sup>+</sup>e<sub>t</sub> &nbsp;=&nbsp; −B<sup>+</sup>e<sub>t</sub><sup>∥</sup></span></div>
+      <div class="th-eq"><span class="n">(ii)</span><span>s<sub>min</sub>(B) ‖B<sup>+</sup>e<sub>t</sub>‖ &nbsp;≤&nbsp; ‖e<sub>t</sub><sup>∥</sup>‖ &nbsp;≤&nbsp; s<sub>max</sub>(B) ‖B<sup>+</sup>e<sub>t</sub>‖</span></div>
+    </div>
+    <div class="th-grid low">
+      <ul class="th-take">
+        <li><span class="n">(i)</span> The residual is <b>the extra action needed</b> to produce the prediction: a measurement of the error, not a heuristic.</li>
+        <li><span class="n">(ii)</span> <b>Large residual ⇒ large error; small residual ⇒ small error.</b></li>
+        <li>It checks <b>every step</b>; the goal cost sees only ẑ<sub>H</sub>, after every error has already propagated into it.</li>
+      </ul>
+      <figure class="th-fig">
+        <img class="gif" src="./static/figures/theory/residual_tracks_error.gif" alt="As the world model's error shrinks, the residual between a and â shrinks with it">
+        <figcaption>Illustration: ideal IDM, linear dynamics.</figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <div class="th-block">
+    <h3 class="sub">The augmented cost bounds the true goal distance</h3>
+    <div class="th-prop">
+      <p><b>Proposition 2</b> (goal-distance bound, ideal IDM). For every weight w &gt; 0,</p>
+      <div class="th-eq c"><span>‖z<sub>H</sub> − z<sub>g</sub>‖ &nbsp;≤&nbsp; C<sub>w</sub> · √<span class="ov">c<sub>g</sub> + w·c<sub>a</sub></span> &nbsp;+&nbsp; E<sup>⊥</sup></span></div>
+      <p class="th-legend">z<sub>H</sub>: state actually reached &nbsp;·&nbsp; C<sub>w</sub>: one constant shared by every candidate &nbsp;·&nbsp; E<sup>⊥</sup>: error no action can explain</p>
+    </div>
+    <ul class="th-take wide">
+      <li>The reached state drifts from ẑ<sub>H</sub> as the per-step errors e<sub>t</sub> accumulate.</li>
+      <li>c<sub>a</sub> bounds the action-explainable part of this drift (Proposition 1 (ii)).</li>
+      <li>C<sub>w</sub> is the same for all candidates, so <b>ranking by c<sub>g</sub> + w·c<sub>a</sub> ranks by the action-explainable part of the bound</b>. The adaptive w<sub>a</sub> changes only how tight it is.</li>
+    </ul>
+  </div>
+</div></section>
+
+<!-- EXP ------------------------------------------------------------------ -->
+<section id="experiments"><div class="wrap">
+  <div class="narrow">
+    <h2>What a new planning cost has to prove</h2>
+    <p class="lead">An extra cost term is only worth adding if it helps everywhere, needs no tuning, pays for its compute, and survives an imperfect IDM. We test each on three world models (DINO-WM, PLDM, Le-WM), five simulated tasks, CEM and MPPI, and a real robot arm, then look at why it works.</p>
+  </div>
+  <div class="qgrid">
+    <a class="qcard" href="#results"><span class="qk"><b>Q1</b> Generality</span><h4>Does it help on every world model, task and optimizer, and on a real robot?</h4><p>Yes, in all 30 simulated settings, and in 14 of 15 real-robot trials on both tasks.</p></a>
+    <a class="qcard" href="#q2"><span class="qk"><b>Q2</b> Hyperparameter robustness</span><h4>Does the gain depend on a carefully tuned weight?</h4><p>No. It stays positive across a 10× range of λ, and one λ per world model beats every constant weight.</p></a>
+    <a class="qcard" href="#q3"><span class="qk"><b>Q3</b> Net efficiency</span><h4>Does the extra IDM pass pay for itself?</h4><p>Yes. With a third of the CEM samples or half the planning steps, ACID matches or beats the baseline.</p></a>
+    <a class="qcard" href="#q4"><span class="qk"><b>Q4</b> Robustness to IDM error</span><h4>How accurate does the IDM need to be?</h4><p>Not very. The gain stays non-negative until the IDM's error exceeds 1.5× the action std.</p></a>
+    <a class="qcard qwide" href="#analysis"><span class="qk"><b>+</b> Analysis</span><h4>Why does it work?</h4><p>The action consistency cost picks the true action out of look-alikes, and penalizing actions alone does not reproduce the gain.</p></a>
+  </div>
+</div></section>
+
 <!-- 03 ------------------------------------------------------------------ -->
 <section id="results"><div class="wrap">
   <div class="narrow">
-    <h2>Consistent gains on every world model</h2>
-    <p class="lead">Three JEPA-style latent world models, five simulated tasks. Only the planning cost changes; training and the CEM planner stay fixed.</p>
+    <p class="qk"><b>Q1</b> Generality</p>
+    <h2>ACID improves planning in all 30 settings</h2>
+    <p class="lead"><b>3 world models × 5 tasks × 2 optimizers, and ACID beats the goal cost alone in every one.</b> The world models are three JEPA-style latent predictors, the tasks span rigid, deformable and articulated control, and the optimizers are CEM and MPPI. Only the planning cost changes; training and the optimizer stay fixed, and the same λ is reused for MPPI without retuning.</p>
   </div>
-  <div class="legend" style="margin-top:14px"><span><i style="background:var(--orig)"></i>Original (goal cost c<sub>g</sub>)</span><span><i style="background:var(--ours)"></i>Ours (c<sub>g</sub> + w<sub>a</sub>c<sub>a</sub>)</span><span style="color:var(--ink-3)">Mean ± std over three seeds (Table 1). Hover a bar for values.</span></div>
+  <div class="res-ctl"><div class="steps-seg" id="optSeg"><button data-o="CEM" class="on">CEM</button><button data-o="MPPI">MPPI</button></div>
+  <div class="legend"><span><i style="background:var(--orig)"></i>Original (goal cost c<sub>g</sub>)</span><span><i style="background:var(--ours)"></i>Ours (c<sub>g</sub> + w<sub>a</sub>c<sub>a</sub>)</span><span style="color:var(--ink-3)">Mean ± std over three seeds (Table 1). Hover a bar for values.</span></div></div>
   <div class="mh"><b>Success rate (%) <span style="color:var(--ink-3);font-weight:500">↑ higher is better</span></b></div>
   <div class="metric-row three" id="rowSR"></div>
   <div class="mh"><b>Chamfer distance <span style="color:var(--ink-3);font-weight:500">↓ lower is better</span></b></div>
@@ -386,29 +655,75 @@
 </div></section>
 
 <!-- 04 ------------------------------------------------------------------ -->
-<section id="robot"><div class="wrap">
+<section id="robot" data-nav="results"><div class="wrap">
   <div class="narrow">
-    <h2>On a real robot arm</h2>
+    <p class="qk"><b>Q1</b> Generality · real robot</p>
+    <h2>On a real robot arm, ACID succeeds in 14 of 15 trials</h2>
     <p class="lead">Policy-guided planning on a PiPER arm with a single RGB camera. A Diffusion Policy proposes 20 action chunks and the planning cost picks one. Same policy, same world model, same candidates; only the cost differs.</p>
   </div>
   <div id="rtasks"></div>
   <p class="note" style="text-align:center;margin:10px 0 0">One episode per method, played at 2×. All three rank the same 20 policy samples; only the planning cost differs.</p>
-  <div class="card rbars" id="rbars"></div>
+  
 </div></section>
 
 <!-- 05 ------------------------------------------------------------------ -->
-<section id="compute"><div class="wrap">
+<section id="q2"><div class="wrap">
   <div class="narrow">
-    <h2>Less planning compute</h2>
-    <p class="lead">ACID reaches the baseline's full-budget quality with far less search. On Reacher, 30 CEM samples already beat the baseline's 300. With DINO-WM, ACID reaches the baseline's final Chamfer distance in half the planning steps on Granular, and after the first step on Rope. The verifier does add about 12–15% per CEM iteration, but the samples and planning steps ACID saves in reaching the target more than compensate for that overhead.</p>
+    <p class="qk"><b>Q2</b> Hyperparameter robustness</p>
+    <h2>The gain holds at every λ, and one λ per model is enough</h2>
+    <p class="lead">ACID has one knob, λ, which fixes the ratio of the two cost spreads (w<sub>a</sub> = λ·σ<sub>g</sub>/σ<sub>a</sub>). The gain stays positive across a 10× range of λ. A constant weight would need tuning per task, and none of them matches the adaptive weight.</p>
   </div>
-  <div class="compute-grid">
-    <div class="card chart" id="bud"></div>
-    <div class="card chart">
-      <h4 style="margin:0 0 2px;font-size:18px;font-weight:700">Fewer planning steps · DINO-WM</h4>
-      <p class="note" style="margin:0 0 8px">Mean Chamfer distance over planning steps (lower is better). Orange dashed line: where Original ends after 10 steps.</p>
-      <div class="cd-pair"><div id="cdGran"></div><div id="cdRope"></div></div>
-    </div>
+  <div class="an-grid">
+    <div class="card chart" id="lam"></div>
+    <div class="card chart" id="wconst"></div>
+  </div>
+</div></section>
+
+<section id="q3"><div class="wrap">
+  <div class="narrow">
+    <p class="qk"><b>Q3</b> Net efficiency</p>
+    <h2>Less search for the same quality</h2>
+    <p class="lead">The IDM runs one Euler step per predicted transition and reuses the rollout already computed for the goal cost, adding 11.8–14.5% to a CEM iteration. In return, ACID needs far fewer samples and planning steps to reach the baseline's quality.</p>
+  </div>
+  <div class="stat-row">
+    <div class="stat"><span>Le-WM · IDM overhead</span><b>+14.5%</b><span>2.54 ms on 17.54 ms</span></div>
+    <div class="stat"><span>PLDM · IDM overhead</span><b>+14.5%</b><span>2.51 ms on 17.33 ms</span></div>
+    <div class="stat"><span>DINO-WM · IDM overhead</span><b>+11.8%</b><span>245 ms on 2,081 ms</span></div>
+  </div>
+  <div class="card chart an-wide">
+    <h4>Fewer CEM samples · Cube</h4>
+    <p class="note" style="margin:0 0 8px">Success rate (%) vs. CEM samples N, each model at its default λ. With Le-WM and PLDM, Ours at N = 100 already beats Original at N = 300, using a third of the samples.</p>
+    <div class="plot-legend" id="budLeg"></div>
+    <div class="cd-trio" id="bud"></div>
+  </div>
+  <div class="card chart an-wide">
+    <h4>Fewer planning steps · DINO-WM</h4>
+    <p class="note" style="margin:0 0 8px">Mean Chamfer distance over planning steps (lower is better). Dashed line: where Original ends after 10 steps.</p>
+    <div class="cd-trio"><div id="cdGran"></div><div id="cdRope"></div>
+      <div class="q-call"><p><b>Granular</b> Ours reaches Original's 10-step result by step 5.</p><p><b>Rope</b> Ours is already below it after the first step, and keeps improving.</p></div></div>
+  </div>
+</div></section>
+
+<section id="q4"><div class="wrap">
+  <div class="narrow">
+    <p class="qk"><b>Q4</b> Robustness to IDM error</p>
+    <h2>The gain stays non-negative up to an IDM error of 1.5× the action std</h2>
+    <p class="lead">We add a Gaussian offset to the IDM's predictions at every replanning step, scaled by the dataset's action std. The gain shrinks as the offset grows and turns negative only from σ = 2, an error twice the spread of the actions themselves.</p>
+  </div>
+  <div class="an-grid">
+    <div class="card chart" id="noise"></div>
+  </div>
+</div></section>
+
+<section id="analysis"><div class="wrap">
+  <div class="narrow">
+    <p class="qk"><b>+</b> Analysis</p>
+    <h2>Why it works: ACID checks the predicted transition</h2>
+    <p class="lead">Two checks on where the gain comes from. Given candidates that the goal cost can barely tell apart, the action consistency cost picks the right one far more often. And penalties that ignore the predicted next state help less, and on some world models make planning worse.</p>
+  </div>
+  <div class="an-grid">
+    <div class="card chart" id="recall"></div>
+    <div class="card chart" id="apen"></div>
   </div>
 </div></section>
 
@@ -417,6 +732,7 @@
   <pre id="bibtex"></pre>
 </div></section>
 <footer>Released under <a href="http://creativecommons.org/licenses/by-sa/4.0/" rel="license">CC BY-SA 4.0</a>.</footer>
+</main></div>
 <div class="tip" id="tip"></div>
 
 <script>
@@ -431,7 +747,7 @@ window.ACID = {
   affs: { 1: "POSTECH", 2: "KAIST" },
   links: { paper: "https://arxiv.org/pdf/2607.02403", arxiv: "https://arxiv.org/abs/2607.02403" },
 
-  // Table 1 — success rate (%) on Cube / Reacher / PushT, Chamfer distance on Rope / Granular.
+  // Table 1 (CVPR version) — success rate (%) on Cube / Reacher / PushT, Chamfer distance on Rope / Granular.
   tasks: [
     { key: "cube", name: "Cube", metric: "Success rate (%)", higher: true },
     { key: "reacher", name: "Reacher", metric: "Success rate (%)", higher: true },
@@ -440,17 +756,15 @@ window.ACID = {
     { key: "granular", name: "Granular", metric: "Chamfer distance", higher: false },
   ],
   table1: {
-    "Le-WM": {
-      orig: [[68.0, 5.3], [75.3, 2.3], [92.7, 3.1], [1.79, 0.07], [0.59, 0.02]],
-      ours: [[79.3, 3.1], [82.0, 2.0], [94.0, 2.0], [1.26, 0.21], [0.43, 0.04]],
+    CEM: {
+      "Le-WM": { orig: [[68.0, 5.3], [75.3, 2.3], [92.7, 3.1], [0.94, 0.03], [0.45, 0.03]], ours: [[79.3, 3.1], [82.0, 2.0], [94.0, 2.0], [0.72, 0.12], [0.34, 0.08]] },
+      PLDM: { orig: [[56.0, 2.0], [75.3, 3.1], [74.7, 3.1], [1.10, 0.06], [1.27, 0.06]], ours: [[68.0, 2.0], [82.7, 3.1], [78.7, 1.2], [0.52, 0.09], [1.13, 0.04]] },
+      "DINO-WM": { orig: [[76.7, 2.3], [67.3, 3.1], [75.3, 6.1], [0.84, 0.15], [0.56, 0.05]], ours: [[81.3, 6.1], [68.0, 5.3], [76.7, 6.1], [0.48, 0.04], [0.42, 0.04]] },
     },
-    PLDM: {
-      orig: [[56.0, 2.0], [75.3, 3.1], [74.7, 3.1], [1.95, 0.10], [0.60, 0.09]],
-      ours: [[68.0, 2.0], [82.7, 3.1], [78.7, 1.2], [1.38, 0.03], [0.49, 0.09]],
-    },
-    "DINO-WM": {
-      orig: [[76.7, 2.3], [67.3, 3.1], [75.3, 6.1], [1.32, 0.08], [0.46, 0.02]],
-      ours: [[81.3, 6.1], [68.0, 5.3], [76.7, 6.1], [0.65, 0.07], [0.34, 0.04]],
+    MPPI: {
+      "Le-WM": { orig: [[64.7, 1.2], [55.3, 3.1], [74.7, 4.2], [1.21, 0.03], [0.81, 0.09]], ours: [[70.0, 2.0], [76.0, 8.7], [82.0, 6.0], [0.77, 0.12], [0.52, 0.01]] },
+      PLDM: { orig: [[52.0, 0.0], [52.0, 6.9], [67.3, 4.6], [1.31, 0.03], [1.35, 0.04]], ours: [[68.0, 2.0], [69.3, 1.2], [78.7, 6.1], [0.68, 0.36], [1.06, 0.02]] },
+      "DINO-WM": { orig: [[65.3, 2.3], [60.7, 5.0], [70.7, 4.2], [0.66, 0.10], [0.80, 0.19]], ours: [[75.3, 4.2], [66.0, 3.5], [71.3, 3.1], [0.44, 0.06], [0.55, 0.11]] },
     },
   },
 
@@ -522,6 +836,7 @@ window.ACID = {
 </script>
 <script>
 const D = window.ACID, $ = (s) => document.querySelector(s), tip = $("#tip");
+const CSSV = getComputedStyle(document.documentElement), P = (k) => CSSV.getPropertyValue("--" + k).trim();
 const showTip = (e, h) => { tip.innerHTML = h; tip.style.opacity = 1; tip.style.left = Math.min(e.clientX + 14, innerWidth - 220) + "px"; tip.style.top = e.clientY + 14 + "px"; };
 const hideTip = () => tip.style.opacity = 0;
 $("#authors").innerHTML = D.authors.map(a => `<a href="${a.url}" target="_blank" rel="noopener">${a.name}<sup>${a.aff}${a.corr ? "†" : ""}</sup></a>`).join("");
@@ -606,7 +921,7 @@ setStep(0);
     R.Fout.push([R.F[t][2] - 2, 188, R.zout[t][0] + 2, 232]);
     R.Gah.push([cx - 16, 386, cx + 16, 454]);
   }
-  const C = { enc: "#64748b", wm: "#2556d6", idm: "#e07b2e", cost: "#7c3aed" };
+  const C = { enc: "#7a808c", wm: "#2f6db5", idm: "#e07b2e", cost: "#7c3aed" };
   const tl = ["0", "1", "H−1"];
   const ALGO = [
     ["z₀ ← E(o₀),  z_g ← E(o_g)", "encode", 0],
@@ -699,34 +1014,43 @@ setStep(0);
 })();
 
 // ---------- 03: per-task grouped bar charts (all models at once) ----------
-const MODELS = Object.keys(D.table1);
+const MODELS = ["Le-WM", "PLDM", "DINO-WM"];
+let OPT = "CEM";
 function taskChart(i) {
-  const task = D.tasks[i], max = task.higher ? 100 : 2.2, ticks = task.higher ? [0, 25, 50, 75, 100] : [0, 0.5, 1, 1.5, 2];
+  const task = D.tasks[i], max = task.higher ? 100 : 1.6, ticks = task.higher ? [0, 25, 50, 75, 100] : [0, 0.4, 0.8, 1.2, 1.6];
   const w = 340, h = 210, l = 30, r = 4, tp = 26, bt = 26, gw = (w - l - r) / MODELS.length, bw = 22, gap = 2;
   const Y = (v) => tp + (1 - v / max) * (h - tp - bt);
   let g = "";
-  ticks.forEach(v => g += `<line x1="${l}" x2="${w - r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#eef1f5"/><text x="${l - 6}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`);
+  ticks.forEach(v => g += `<line x1="${l}" x2="${w - r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${P("grid")}"/><text x="${l - 6}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`);
   MODELS.forEach((m, k) => {
-    const cx = l + gw * k + gw / 2, o = D.table1[m].orig[i], u = D.table1[m].ours[i];
-    [[o, "#a3abb8", cx - bw - gap / 2, "Original"], [u, "#2556d6", cx + gap / 2, "Ours"]].forEach(([v, c, x, n]) => {
+    const cx = l + gw * k + gw / 2, o = D.table1[OPT][m].orig[i], u = D.table1[OPT][m].ours[i];
+    [[o, P("orig"), cx - bw - gap / 2, "Original"], [u, P("ours"), cx + gap / 2, "Ours"]].forEach(([v, c, x, n]) => {
       const y = Y(v[0]), base = Y(0);
-      g += `<path class="bar" d="M${x},${base} V${y + 4} q0,-4 4,-4 h${bw - 8} q4,0 4,4 V${base} Z" fill="${c}" data-tip="<b>${m} · ${task.name}</b><br>${n}: ${v[0]} ± ${v[1]}"/>`;
-      g += `<line x1="${x + bw / 2}" x2="${x + bw / 2}" y1="${Y(Math.min(max, v[0] + v[1]))}" y2="${Y(Math.max(0, v[0] - v[1]))}" stroke="#0f172a" stroke-width="1" opacity=".45" pointer-events="none"/>`;
+      g += `<path class="bar" d="M${x},${base} V${y + 4} q0,-4 4,-4 h${bw - 8} q4,0 4,4 V${base} Z" fill="${c}" data-tip="<b>${m} · ${task.name} · ${OPT}</b><br>${n}: ${v[0]} ± ${v[1]}"/>`;
+      g += `<line x1="${x + bw / 2}" x2="${x + bw / 2}" y1="${Y(Math.min(max, v[0] + v[1]))}" y2="${Y(Math.max(0, v[0] - v[1]))}" stroke="${P("ink")}" stroke-width="1" opacity=".45" pointer-events="none"/>`;
     });
     const d = task.higher ? `+${(u[0] - o[0]).toFixed(1)}` : `−${((o[0] - u[0]) / o[0] * 100).toFixed(0)}%`;
-    g += `<text class="d" x="${cx}" y="${Math.min(Y(o[0] + o[1]), Y(u[0] + u[1])) - 7}" text-anchor="middle">${d}</text>`;
-    g += `<text x="${cx}" y="${h - 8}" text-anchor="middle" style="fill:#0f172a;font-weight:500">${m}</text>`;
+    g += `<text class="d" x="${cx}" y="${Math.min(Y(Math.min(max, o[0] + o[1])), Y(Math.min(max, u[0] + u[1]))) - 7}" text-anchor="middle">${d}</text>`;
+    g += `<text x="${cx}" y="${h - 8}" text-anchor="middle" style="fill:${P("ink")};font-weight:500">${m}</text>`;
   });
-  g += `<line x1="${l}" x2="${w - r}" y1="${Y(0)}" y2="${Y(0)}" stroke="#cbd5e1"/>`;
+  g += `<line x1="${l}" x2="${w - r}" y1="${Y(0)}" y2="${Y(0)}" stroke="${P("line")}"/>`;
   return `<div class="card tchart"><h4>${task.name}</h4><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${task.name}: Original vs Ours for each world model">${g}</svg></div>`;
 }
-$("#rowSR").innerHTML = [0, 1, 2].map(taskChart).join("");
-$("#rowCD").innerHTML = [3, 4].map(taskChart).join("") + `<div class="card side">
-  <h4 style="margin:0;font-size:18px;font-weight:700">Beyond JEPA: a video world model</h4>
-  <p class="note" style="margin:0">NWM trained with CompACT, goal-conditioned navigation on RECON (lower is better).</p>
-  <div class="ovh"><div><span>ATE</span><b>1.3141 → 1.2835</b><span style="color:var(--good);font-weight:600">−2.3%</span></div><div><span>RPE (trans.)</span><b>0.3831 → 0.3773</b><span style="color:var(--good);font-weight:600">−1.5%</span></div></div>
-</div>`;
-document.querySelectorAll(".tchart .bar").forEach(b => { b.onmousemove = (e) => showTip(e, b.dataset.tip); b.onmouseleave = hideTip; });
+function renderResults() {
+  $("#rowSR").innerHTML = [0, 1, 2].map(taskChart).join("");
+  $("#rowCD").innerHTML = [3, 4].map(taskChart).join("") + `<div class="card side">
+    <h4 style="margin:0;font-size:18px">Beyond JEPA: a video world model</h4>
+    <p class="note" style="margin:0">NWM trained with CompACT, goal-conditioned navigation on RECON (lower is better). CEM.</p>
+    <div class="ovh"><div><span>ATE</span><b>1.3141 → 1.2835</b><span style="color:var(--ours);font-weight:600">−2.3%</span></div><div><span>RPE (trans.)</span><b>0.3831 → 0.3773</b><span style="color:var(--ours);font-weight:600">−1.5%</span></div></div>
+  </div>`;
+  document.querySelectorAll(".tchart .bar").forEach(b => { b.onmousemove = (e) => showTip(e, b.dataset.tip); b.onmouseleave = hideTip; });
+}
+document.querySelectorAll("#optSeg button").forEach(b => b.onclick = () => {
+  OPT = b.dataset.o;
+  document.querySelectorAll("#optSeg button").forEach(x => x.classList.toggle("on", x === b));
+  renderResults();
+});
+renderResults();
 
 // ---------- 03: rollout carousel ----------
 const CAPS = {
@@ -739,7 +1063,7 @@ const vid = (src) => `<video src="${src}" muted loop playsinline autoplay preloa
 function pairRow(wm, key, v, labelRow) {
   const cd = EP_CD[key];
   // Binary tasks get a Fail/Success badge on the video; Chamfer tasks get the value underneath (no room on the frame).
-  const badge = (k) => cd ? "" : `<span class="res" style="background:${k ? "#15803d" : "#b91c1c"}">${k ? "Success" : "Fail"}</span>`;
+  const badge = (k) => cd ? "" : `<span class="res" style="background:${k ? "var(--good)" : "var(--bad)"}">${k ? "Success" : "Fail"}</span>`;
   const below = (k) => cd ? `<div class="cdv${k ? " u" : ""}">Chamfer distance = ${cd[k].toFixed(2)}</div>` : "";
   return `${labelRow ? `<div class="wm">${wm}</div>` : ""}<div class="pair">${[["Original", v[0]], ["Ours", v[1]]].map(([n, src], k) =>
     `<div><div class="pv">${v[2] ? `<div class="split">${vid(src)}<img src="${v[2]}" alt="goal"></div>` : vid(src)}<span class="tag">${n}</span>${badge(k)}</div>${below(k)}</div>`).join("")}</div>`;
@@ -777,7 +1101,7 @@ const RV = D.robotVideos;
 $("#rtasks").innerHTML = Object.values(RV).map(task => `<div class="rtask"><div class="hd"><b>${task.name}</b><span class="note">${task.desc}</span></div>
   <div class="rvids">${task.runs.map(r => `<div class="rv ${r.ok ? "win" : ""}">
     <video data-src="${r.src}" muted loop playsinline preload="none"></video>
-    <div class="cap"><div class="h"><span>${r.label}</span><span class="res" style="background:${r.ok ? "#15803d" : "#b91c1c"}">${r.ok ? "Success" : "Fail"}</span></div><p>${r.note}</p></div></div>`).join("")}</div></div>`).join("");
+    <div class="cap"><div class="h"><span>${r.label}</span><span class="res" style="background:${r.ok ? "var(--good)" : "var(--bad)"}">${r.ok ? "Success" : "Fail"}</span></div><p>${r.note}</p></div></div>`).join("")}</div></div>`).join("");
 // Load each robot video only when it comes near the viewport (they are ~1-4 MB each).
 function loadVid(v) {
   if (v.src) return;
@@ -791,46 +1115,66 @@ if ("IntersectionObserver" in window) {
   }), { rootMargin: "300px 0px" });
   rvs.forEach(v => io.observe(v));
 } else rvs.forEach(loadVid);
-$("#rbars").innerHTML = `<div class="rkey"><span>Top bar: PickPlace</span><span>Bottom bar: BowlStack</span><span>Success over 15 unseen initial bowl positions</span></div>` +
-  D.robot.map((r, i) => `<div class="rrow"><div class="nm ${i === 2 ? "win" : ""}">${r.label}</div>
-    <div class="rtrack"><i class="${i === 2 ? "u" : ""}" style="width:${r.pickplace / 15 * 100}%"></i><i class="${i === 2 ? "u" : ""}" style="width:${r.bowlstack / 15 * 100}%"></i></div>
-    <div class="v">${r.pickplace}/15 · ${r.bowlstack}/15</div></div>`).join("");
+// Table 2: one chart per task, placed beside that task's three rollout videos.
+(function robotPlots() {
+  const runs = [["Policy", ""], ["+ WM", "(Original)"], ["+ IDM", "(Ours)"]];
+  const fill = ["#dfe2e7", P("orig"), P("ours")];
+  const chart = (key) => {
+    const w = 260, h = 250, l = 26, r = 4, tp = 26, bt = 48, max = 15, gw = (w - l - r) / 3, bw = 44;
+    const Y = (v) => tp + (1 - v / max) * (h - tp - bt);
+    let g = "";
+    [0, 5, 10, 15].forEach(v => g += `<line x1="${l}" x2="${w - r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${P("grid")}"/><text x="${l - 6}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`);
+    D.robot.forEach((row, i) => {
+      const v = row[key], cx = l + gw * i + gw / 2, x = cx - bw / 2, ours = i === 2;
+      g += `<path d="M${x},${Y(0)} V${Y(v) + 4} q0,-4 4,-4 h${bw - 8} q4,0 4,4 V${Y(0)} Z" fill="${fill[i]}"/>`;
+      g += `<text x="${cx}" y="${Y(v) - 7}" text-anchor="middle" class="v" style="fill:${ours ? P("ours") : P("ink")}">${v}/15</text>`;
+      g += `<text x="${cx}" y="${h - bt + 20}" text-anchor="middle" style="fill:${P("ink")};font-weight:${ours ? 600 : 500}">${runs[i][0]}</text>`;
+      if (runs[i][1]) g += `<text x="${cx}" y="${h - bt + 38}" text-anchor="middle">${runs[i][1]}</text>`;
+    });
+    g += `<line x1="${l}" x2="${w - r}" y1="${Y(0)}" y2="${Y(0)}" stroke="${P("line")}"/>`;
+    return `<div class="card chart rplot"><h4>Success rate</h4><p class="note" style="margin:0 0 6px">Out of 15 unseen initial bowl positions (Table 2).</p><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Successes out of 15 per method">${g}</svg></div>`;
+  };
+  const keys = Object.keys(RV);
+  document.querySelectorAll("#rtasks .rtask").forEach((el, i) => {
+    el.classList.add("with-plot");
+    el.insertAdjacentHTML("beforeend", chart(keys[i]));
+  });
+})();
 
-// ---------- 05: compute charts ----------
-// Generic line plot over categorical x positions.
+// ---------- 05: analysis charts ----------
 function plot(el, cfg) {
-  const w = cfg.w || 360, h = cfg.h || 230, l = 36, r = cfg.r ?? 12, tp = 14, bt = 28;
+  const w = cfg.w || 360, h = cfg.h || 230, l = cfg.l || 36, r = cfg.r ?? 12, tp = 14, bt = 28;
   const X = (i) => l + i * (w - l - r) / (cfg.xs.length - 1), Y = (v) => tp + (1 - (v - cfg.lo) / (cfg.hi - cfg.lo)) * (h - tp - bt);
   let g = "";
-  cfg.ticks.forEach(v => g += `<line x1="${l}" x2="${w - r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#eef1f5"/><text x="${l - 6}" y="${Y(v) + 4}" text-anchor="end">${cfg.fmtTick ? cfg.fmtTick(v) : v}</text>`);
+  cfg.ticks.forEach(v => g += `<line x1="${l}" x2="${w - r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v === 0 && cfg.zero ? P("ink-3") : P("grid")}" ${v === 0 && cfg.zero ? 'stroke-dasharray="4 3"' : ""}/><text x="${l - 6}" y="${Y(v) + 4}" text-anchor="end">${cfg.fmtTick ? cfg.fmtTick(v) : v}</text>`);
   cfg.xs.forEach((x, i) => { if (!cfg.xEvery || (i + 1) % cfg.xEvery === 0 || i === 0) g += `<text x="${X(i)}" y="${h - 8}" text-anchor="middle">${cfg.xl || ""}${x}</text>`; });
-  // Reference-line labels sit just under the line, at the left or right end (whichever side is clear).
-  (cfg.hrefs || []).forEach(ref => g += `<line x1="${l}" x2="${w - r}" y1="${Y(ref.v)}" y2="${Y(ref.v)}" stroke="#e07b2e" stroke-width="2" stroke-dasharray="6 4"/>${ref.label ? `<text x="${ref.left ? l + 6 : w - r}" y="${Y(ref.v) + 14}" text-anchor="${ref.left ? "start" : "end"}" style="fill:#c2410c;font-weight:600;paint-order:stroke;stroke:#fff;stroke-width:3px">${ref.label}</text>` : ""}`);
-  (cfg.vrefs || []).forEach(ref => g += `<line x1="${X(ref.i)}" x2="${X(ref.i)}" y1="${tp}" y2="${h - bt}" stroke="#2556d6" stroke-dasharray="4 4" opacity=".6"/><text x="${X(ref.i) + (ref.i ? -6 : 6)}" y="${h - bt - 6}" text-anchor="${ref.i ? "end" : "start"}" style="fill:#2556d6;font-weight:600;paint-order:stroke;stroke:#fff;stroke-width:3px">${ref.label}</text>`);
+  (cfg.hrefs || []).forEach(ref => g += `<line x1="${l}" x2="${w - r}" y1="${Y(ref.v)}" y2="${Y(ref.v)}" stroke="${P("ink-2")}" stroke-width="1.5" stroke-dasharray="6 4"/>${ref.label ? `<text x="${ref.left ? l + 6 : w - r}" y="${Y(ref.v) + (ref.above ? -6 : 14)}" text-anchor="${ref.left ? "start" : "end"}" style="fill:${P("ink-2")};font-weight:600;paint-order:stroke;stroke:#fff;stroke-width:3px">${ref.label}</text>` : ""}`);
+  (cfg.vrefs || []).forEach(ref => g += `<line x1="${X(ref.i)}" x2="${X(ref.i)}" y1="${tp}" y2="${h - bt}" stroke="${P("ours")}" stroke-dasharray="4 4" opacity=".7"/><text x="${X(ref.i) + (ref.end ? -6 : 6)}" y="${ref.top ? tp + 12 : h - bt - 6}" text-anchor="${ref.end ? "end" : "start"}" style="fill:${P("ours")};font-weight:600;paint-order:stroke;stroke:#fff;stroke-width:3px">${ref.label}</text>`);
+  cfg.series.forEach(s => { if (s.band) g += `<path d="${s.vals.map((v, i) => `${i ? "L" : "M"}${X(i)},${Y(v + s.band[i])}`).join("")}${s.vals.map((v, i) => `L${X(i)},${Y(v - s.band[i])}`).reverse().join("")}Z" fill="${s.c}" opacity=".14" pointer-events="none"/>`; });
   cfg.series.forEach(s => g += `<path d="${s.vals.map((v, i) => `${i ? "L" : "M"}${X(i)},${Y(v)}`).join("")}" fill="none" stroke="${s.c}" stroke-width="2" ${s.dash ? 'stroke-dasharray="6 4"' : ""}/>`);
-  cfg.series.forEach(s => s.vals.forEach((v, i) => g += `<circle cx="${X(i)}" cy="${Y(v)}" r="${s.dash ? 4 : 5}" fill="${s.dash ? "#fff" : s.c}" stroke="${s.dash ? s.c : "#fff"}" stroke-width="2"/><circle class="hit" cx="${X(i)}" cy="${Y(v)}" r="12" fill="transparent" data-t="${s.name} · ${cfg.xl || cfg.xName || ""}${cfg.xs[i]}: <b>${cfg.fmt ? cfg.fmt(v) : v}</b>"/>`));
+  cfg.series.forEach(s => s.vals.forEach((v, i) => g += `<circle cx="${X(i)}" cy="${Y(v)}" r="${s.dash ? 4 : 4.5}" fill="${s.dash ? "#fff" : s.c}" stroke="${s.dash ? s.c : "#fff"}" stroke-width="2"/><circle class="hit" cx="${X(i)}" cy="${Y(v)}" r="12" fill="transparent" data-t="${s.name} · ${cfg.xl || cfg.xName || ""}${cfg.xs[i]}: <b>${cfg.fmt ? cfg.fmt(v) : v}</b>${s.band ? ` ± ${s.band[i]}` : ""}"/>`));
   el.innerHTML = (cfg.head || "") + `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${cfg.aria || ""}">${g}</svg>`;
   el.querySelectorAll(".hit").forEach(c => { c.onmousemove = (e) => showTip(e, c.dataset.t); c.onmouseleave = hideTip; });
 }
 const sw = (c, dash, hollow) => `<svg viewBox="0 0 22 8"><line x1="0" x2="22" y1="4" y2="4" stroke="${c}" stroke-width="2" ${dash ? 'stroke-dasharray="5 3"' : ""}/><circle cx="11" cy="4" r="3.5" fill="${hollow ? "#fff" : c}" stroke="${hollow ? c : "#fff"}" stroke-width="1.5"/></svg>`;
+const MC = { "Le-WM": P("m1"), PLDM: P("m2"), "DINO-WM": P("m3") };
 
-// Reacher CEM-budget sweep: both world models on one chart (colour = planning cost, line style = model).
-plot($("#bud"), {
-  xs: D.budget.N, xl: "N=", lo: 50, hi: 100, ticks: [50, 60, 70, 80, 90, 100], fmt: (v) => v + "%",
-  hrefs: [{ v: 76, label: "Original at N = 300", left: true }],
-  series: [
-    { name: "Le-WM · Original", vals: D.budget["Le-WM"].orig, c: "#a3abb8" },
-    { name: "PLDM · Original", vals: D.budget.PLDM.orig, c: "#a3abb8", dash: true },
-    { name: "Le-WM · Ours", vals: D.budget["Le-WM"].ours, c: "#2556d6" },
-    { name: "PLDM · Ours", vals: D.budget.PLDM.ours, c: "#2556d6", dash: true },
-  ],
-  aria: "Reacher success rate versus number of CEM samples for Le-WM and PLDM",
-  head: `<h4 style="margin:0 0 2px;font-size:18px;font-weight:700">Fewer CEM samples · Reacher</h4>
-    <p class="note" style="margin:0 0 8px">Success rate (%) vs. CEM samples N, λ = 0.07. Ours at N = 30 is already above Original at N = 300.</p>
-    <div class="plot-legend"><span>${sw("#a3abb8")}Le-WM · Original</span><span>${sw("#2556d6")}Le-WM · Ours</span><span>${sw("#a3abb8", true, true)}PLDM · Original</span><span>${sw("#2556d6", true, true)}PLDM · Ours</span></div>`,
-});
+// Table 7 (left): Cube success vs. CEM samples, default λ per model.
+const BUD = { N: [100, 150, 200, 300],
+  "Le-WM": { orig: [64.0, 65.3, 70.0, 68.0], ours: [72.7, 72.7, 76.0, 79.3], lam: 0.07 },
+  PLDM: { orig: [54.7, 56.7, 60.0, 56.0], ours: [60.7, 62.7, 66.7, 68.0], lam: 0.1 },
+  "DINO-WM": { orig: [64.7, 68.7, 75.3, 76.7], ours: [68.7, 74.0, 77.3, 81.3], lam: 0.02 } };
+$("#budLeg").innerHTML = `<span>${sw(P("orig"))}Original</span><span>${sw(P("ours"))}Ours</span><span>${sw(P("ink-2"), true, true).replace('r="3.5"', 'r="0"')}Original at N = 300</span>`;
+$("#bud").innerHTML = MODELS.map((m, k) => `<div id="bud${k}"></div>`).join("");
+MODELS.forEach((m, k) => plot($("#bud" + k), {
+  w: 300, h: 210, r: 10, xs: BUD.N, xl: "N=", lo: 50, hi: 85, ticks: [50, 60, 70, 80], fmt: (v) => v + "%",
+  hrefs: [{ v: BUD[m].orig[3], label: "", left: true }],
+  series: [{ name: "Original", vals: BUD[m].orig, c: P("orig") }, { name: "Ours", vals: BUD[m].ours, c: P("ours") }],
+  aria: `${m}: Cube success rate versus number of CEM samples`,
+  head: `<h5>${m} <span class="note" style="font-weight:400">λ = ${BUD[m].lam}</span></h5>`,
+}));
 
-// DINO-WM mean Chamfer distance per planning step (Fig. 4). Values read off the paper figure, ±0.01.
+// DINO-WM mean Chamfer distance per planning step (Fig. 6). Values read off the paper figure, ±0.01.
 const CD_STEPS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 const CD = {
   Granular: { orig: [0.89, 0.89, 0.82, 0.72, 0.73, 0.58, 0.54, 0.56, 0.53, 0.49], ours: [0.83, 0.74, 0.64, 0.55, 0.45, 0.46, 0.39, 0.38, 0.35, 0.34], lo: 0.3, hi: 0.9, ticks: [0.3, 0.45, 0.6, 0.75, 0.9] },
@@ -841,17 +1185,115 @@ const CD = {
   plot($(sel), {
     w: 300, h: 220, r: 8, xs: CD_STEPS, xName: "step ", xEvery: 2, lo: c.lo, hi: c.hi, ticks: c.ticks,
     fmtTick: (v) => v.toFixed(2), fmt: (v) => "≈ " + v.toFixed(2),
-    hrefs: [{ v: target, label: "Original's final" }], vrefs: [{ i: first, label: `Ours reaches it at step ${first + 1}` }],
-    series: [{ name: "Original", vals: c.orig, c: "#a3abb8" }, { name: "Ours", vals: c.ours, c: "#2556d6" }],
+    hrefs: [{ v: target, label: "Original's final" }], vrefs: [{ i: first, label: `Ours: step ${first + 1}`, end: first > 4 }],
+    series: [{ name: "Original", vals: c.orig, c: P("orig") }, { name: "Ours", vals: c.ours, c: P("ours") }],
     aria: `${task}: mean Chamfer distance over planning steps with DINO-WM`,
-    head: `<h5>${task}</h5><div class="plot-legend"><span>${sw("#a3abb8")}Original</span><span>${sw("#2556d6")}Ours</span></div>`,
+    head: `<h5>${task}</h5><div class="plot-legend"><span>${sw(P("orig"))}Original</span><span>${sw(P("ours"))}Ours</span></div>`,
   });
 });
 
+// Fig. 7: gain under injected IDM noise, PLDM, with the shaded spread over 5 seeds. Values read off the paper figure, ±0.5.
+const NOISE = { s: [".1", ".2", ".35", ".5", "1", "1.5", "2", "2.5", "4"],
+  Cube: [8, 6, 5.6, 5.6, 3.1, 2.4, -4, -0.8, -4], Reacher: [8, 4.7, 3.6, 2, 2.8, 3.2, -0.4, 0, -4], PushT: [1.6, 0.8, 0.8, 1.2, 0, 0, -1.6, -2, -3.3] };
+const NOISE_SD = { Cube: [2.8, 2.5, 2.4, 2.0, 1.4, 2.1, 2.7, 1.5, 1.0], Reacher: [3.3, 2.6, 1.9, 2.7, 2.6, 1.6, 3.1, 2.6, 4.0], PushT: [1.4, 1.2, 1.5, 1.2, 1.5, 1.5, 2.5, 2.4, 2.6] };
+const TC = { Cube: P("m1"), Reacher: P("m3"), PushT: P("m2") };
+plot($("#noise"), {
+  w: 360, h: 220, xs: NOISE.s, xl: "σ=", lo: -8, hi: 12, ticks: [-8, -4, 0, 4, 8, 12], zero: true, fmt: (v) => (v > 0 ? "+" : "") + v + " pt",
+  vrefs: [{ i: 5, label: "≥ 0 up to σ = 1.5", end: true, top: true }],
+  series: ["Cube", "Reacher", "PushT"].map(t => ({ name: t, vals: NOISE[t], band: NOISE_SD[t], c: TC[t] })),
+  aria: "Gain over Original under increasing IDM output noise, PLDM",
+  head: `<h4>Gain under IDM noise · PLDM</h4><p class="note" style="margin:0 0 8px">Gain (pt) over Original when Gaussian noise of σ × action std is added to the IDM's output. Shaded: spread over 5 seeds.</p>
+    <div class="plot-legend">${["Cube", "Reacher", "PushT"].map(t => `<span>${sw(TC[t])}${t}</span>`).join("")}</div>`,
+});
+
+// Table 7 (right): gain over Original vs. λ at N = 300.
+const LAM = { xs: [0.01, 0.02, 0.03, 0.07, 0.1], "Le-WM": [3.3, 6.0, 4.7, 11.3, 10.0], PLDM: [2.7, 7.3, 8.0, 9.3, 12.0], "DINO-WM": [0.6, 4.6, 4.6, 4.6, 0.6] };
+plot($("#lam"), {
+  w: 360, h: 220, xs: LAM.xs, xl: "λ=", lo: -2, hi: 14, ticks: [0, 4, 8, 12], zero: true, fmt: (v) => "+" + v + " pt",
+  series: MODELS.map(m => ({ name: m, vals: LAM[m], c: MC[m] })),
+  aria: "Gain over Original on Cube versus lambda",
+  head: `<h4>Robust to λ · Cube</h4><p class="note" style="margin:0 0 8px">Gain (pt) over Original across a 10× range of λ, N = 300. Positive at every value for every model.</p>
+    <div class="plot-legend">${MODELS.map(m => `<span>${sw(MC[m])}${m}</span>`).join("")}</div>`,
+});
+
+// Table 8: total gain over Cube + PushT + Reacher, constant w_a vs. adaptive.
+(function wconst() {
+  const W = { labels: ["1", "3", "10", "30", "100", "Ours"],
+    "Le-WM": { v: [6.7, 12.7, 16.0, 10.7, 18.0, 19.3], s: [9.5, 8.1, 5.3, 4.6, 8.0, 4.6] },
+    PLDM: { v: [8.0, 2.7, 12.7, 12.0, 10.0, 23.3], s: [9.2, 12.9, 13.6, 9.2, 13.1, 1.2] } };
+  const w = 360, h = 220, l = 30, r = 6, tp = 14, bt = 42, max = 36, Y = (v) => tp + (1 - v / max) * (h - tp - bt);
+  const groups = ["Le-WM", "PLDM"], gw = (w - l - r) / 2, bw = 20, gp = 4;
+  let g = "";
+  [0, 10, 20, 30].forEach(v => g += `<line x1="${l}" x2="${w - r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${P("grid")}"/><text x="${l - 6}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`);
+  groups.forEach((m, k) => {
+    const x0 = l + gw * k + (gw - (6 * bw + 5 * gp)) / 2;
+    W[m].v.forEach((v, i) => {
+      const x = x0 + i * (bw + gp), ours = i === 5, c = ours ? P("ours") : P("orig");
+      g += `<rect class="bar" x="${x}" y="${Y(v)}" width="${bw}" height="${Y(0) - Y(v)}" rx="3" fill="${c}" data-tip="<b>${m}</b><br>${ours ? "Adaptive w<sub>a</sub> = λ·σ<sub>g</sub>/σ<sub>a</sub>" : "Constant w<sub>a</sub> = " + W.labels[i]}: +${v} ± ${W[m].s[i]}"/>`;
+      g += `<line x1="${x + bw / 2}" x2="${x + bw / 2}" y1="${Y(Math.min(max, v + W[m].s[i]))}" y2="${Y(Math.max(0, v - W[m].s[i]))}" stroke="${P("ink")}" opacity=".4"/>`;
+      g += `<text x="${x + bw / 2}" y="${h - bt + 14}" text-anchor="middle" style="${ours ? `fill:${P("ours")};font-weight:600` : ""}">${W.labels[i]}</text>`;
+    });
+    g += `<text x="${l + gw * k + gw / 2}" y="${h - 8}" text-anchor="middle" style="fill:${P("ink")};font-weight:500">${m}</text>`;
+  });
+  g += `<line x1="${l}" x2="${w - r}" y1="${Y(0)}" y2="${Y(0)}" stroke="${P("line")}"/>`;
+  $("#wconst").innerHTML = `<h4>Adaptive weight beats every constant</h4><p class="note" style="margin:0 0 8px">Total gain (pt) over Cube, PushT and Reacher. Gray: constant w<sub>a</sub>; the best constant differs per task, and some hurt PushT. Ours: one λ per model.</p><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Constant versus adaptive weight">${g}</svg>`;
+  document.querySelectorAll("#wconst .bar").forEach(b => { b.onmousemove = (e) => showTip(e, b.dataset.tip); b.onmouseleave = hideTip; });
+})();
+
+// Supplement Tab. 11: recall@1 of the ground-truth chunk among 20 candidates.
+(function recall() {
+  const rows = [["PushT", "PLDM", 70.3, 91.0], ["PushT", "DINO-WM", 67.5, 89.2], ["PushT", "Le-WM", 68.1, 89.8],
+    ["Reacher", "PLDM", 32.1, 49.9], ["Reacher", "DINO-WM", 22.8, 34.8], ["Reacher", "Le-WM", 34.2, 54.6],
+    ["Cube", "PLDM", 75.3, 95.9], ["Cube", "DINO-WM", 79.5, 95.9], ["Cube", "Le-WM", 91.1, 98.4]];
+  const w = 380, l = 118, r = 44, tp = 10, rh = 24, gapT = 10, bt = 26;
+  const h = tp + rows.length * rh + 2 * gapT + bt, X = (v) => l + v / 100 * (w - l - r);
+  const Yc = (i) => tp + i * rh + Math.floor(i / 3) * gapT + rh / 2;
+  let g = "";
+  [0, 25, 50, 75, 100].forEach(v => g += `<line x1="${X(v)}" x2="${X(v)}" y1="${tp}" y2="${h - bt}" stroke="${P("grid")}"/><text x="${X(v)}" y="${h - 8}" text-anchor="middle">${v}</text>`);
+  g += `<line x1="${X(5)}" x2="${X(5)}" y1="${tp}" y2="${h - bt}" stroke="${P("ink-3")}" stroke-dasharray="3 3"/>`;
+  rows.forEach(([t, m, o, a], i) => {
+    const y = Yc(i);
+    if (i % 3 === 0) g += `<text x="0" y="${y + 4}" style="fill:${P("ink")};font-weight:600">${t}</text>`;
+    g += `<text x="${l - 8}" y="${y + 4}" text-anchor="end">${m}</text>`;
+    g += `<line x1="${X(o)}" x2="${X(a)}" y1="${y}" y2="${y}" stroke="${P("ours")}" stroke-width="2" opacity=".35"/>`;
+    g += `<circle cx="${X(o)}" cy="${y}" r="5" fill="${P("orig")}"/><circle cx="${X(a)}" cy="${y}" r="5" fill="${P("ours")}"/>`;
+    g += `<text x="${w - 2}" y="${y + 4}" text-anchor="end" style="fill:${P("ours")};font-weight:600">+${(a - o).toFixed(1)}</text>`;
+    g += `<rect class="hit" x="0" y="${y - rh / 2}" width="${w}" height="${rh}" fill="transparent" data-t="<b>${t} · ${m}</b><br>Original ${o}% → Ours ${a}%"/>`;
+  });
+  $("#recall").innerHTML = `<h4>c<sub>a</sub> separates candidates that c<sub>g</sub> cannot</h4><p class="note" style="margin:0 0 8px">Recall@1 (%) of the ground-truth action chunk among 20 candidates; the 19 distractors add Gaussian noise of one action std. Dashed: chance (5%). Same λ = 0.07 for every model.</p>
+    <div class="plot-legend"><span>${sw(P("orig"))}Original (c<sub>g</sub>)</span><span>${sw(P("ours"))}Ours (c<sub>g</sub> + w<sub>a</sub>c<sub>a</sub>)</span></div><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Recall at 1 of the ground-truth chunk, Original versus Ours">${g}</svg>`;
+  $("#recall").querySelectorAll(".hit").forEach(c => { c.onmousemove = (e) => showTip(e, c.dataset.t); c.onmouseleave = hideTip; });
+})();
+
+// Supplement Tab. 12: Rope Chamfer distance with action penalties that ignore the predicted next state.
+(function apen() {
+  const kinds = [["Original", P("orig")], ["Action norm", "#dfe2e7"], ["Action prior", "#7d8492"], ["Ours (IDM)", P("ours")]];
+  const V = { "Le-WM": [[0.94, 0.03], [0.97, 0.02], [0.93, 0.12], [0.72, 0.12]], PLDM: [[1.10, 0.06], [0.75, 0.15], [0.63, 0.22], [0.52, 0.09]],
+    "DINO-WM": [[0.84, 0.15], [1.33, 0.24], [0.63, 0.02], [0.48, 0.04]] };
+  const w = 380, h = 250, l = 34, r = 6, tp = 14, bt = 30, max = 1.6, Y = (v) => tp + (1 - v / max) * (h - tp - bt);
+  const gw = (w - l - r) / 3, bw = 20, gp = 4;
+  let g = "";
+  [0, 0.4, 0.8, 1.2, 1.6].forEach(v => g += `<line x1="${l}" x2="${w - r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${P("grid")}"/><text x="${l - 6}" y="${Y(v) + 4}" text-anchor="end">${v.toFixed(1)}</text>`);
+  MODELS.forEach((m, k) => {
+    const x0 = l + gw * k + (gw - (4 * bw + 3 * gp)) / 2;
+    V[m].forEach(([v, sd], i) => {
+      const x = x0 + i * (bw + gp);
+      g += `<rect class="bar" x="${x}" y="${Y(v)}" width="${bw}" height="${Y(0) - Y(v)}" rx="3" fill="${kinds[i][1]}" data-tip="<b>${m}</b><br>${kinds[i][0]}: ${v.toFixed(2)} ± ${sd.toFixed(2)}"/>`;
+      g += `<line x1="${x + bw / 2}" x2="${x + bw / 2}" y1="${Y(Math.min(max, v + sd))}" y2="${Y(Math.max(0, v - sd))}" stroke="${P("ink")}" opacity=".4"/>`;
+    });
+    g += `<text x="${l + gw * k + gw / 2}" y="${h - 8}" text-anchor="middle" style="fill:${P("ink")};font-weight:500">${m}</text>`;
+  });
+  g += `<line x1="${l}" x2="${w - r}" y1="${Y(0)}" y2="${Y(0)}" stroke="${P("line")}"/>`;
+  $("#apen").innerHTML = `<h4>An action penalty alone does not explain the gain</h4><p class="note" style="margin:0 0 8px">Rope, Chamfer distance (lower is better), CEM, 3 seeds, same weighting rule. Action norm penalizes large actions; the action prior π(a<sub>t</sub> | ẑ<sub>t</sub>) is the IDM without ẑ<sub>t+1</sub>. Only the IDM looks at the predicted transition, and it is lowest for every model.</p>
+    <div class="legend" style="font-size:13.5px;gap:12px;margin-bottom:4px">${kinds.map(([n, c]) => `<span><i style="background:${c}"></i>${n}</span>`).join("")}</div><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Rope Chamfer distance with action penalties">${g}</svg>`;
+  $("#apen").querySelectorAll(".bar").forEach(b => { b.onmousemove = (e) => showTip(e, b.dataset.tip); b.onmouseleave = hideTip; });
+})();
+
 // ---------- nav highlight ----------
-const navLinks = [...document.querySelectorAll("#nav a")];
+const navLinks = [...document.querySelectorAll("#nav a")], navIds = new Set(navLinks.map(a => a.getAttribute("href").slice(1)));
+const navKey = (el) => navIds.has(el.id) ? el.id : navIds.has(el.dataset.nav) ? el.dataset.nav : "experiments";
 if ("IntersectionObserver" in window) document.querySelectorAll("section[id]").forEach(s => new IntersectionObserver((es) => es.forEach(e => {
-  if (e.isIntersecting) navLinks.forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id));
+  if (e.isIntersecting) navLinks.forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + navKey(e.target)));
 }), { rootMargin: "-40% 0px -55% 0px" }).observe(s));
 </script>
 </body>
