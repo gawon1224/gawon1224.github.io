@@ -500,8 +500,10 @@
   @media (max-width: 640px) {
     p.lead { font-size: 17px; }
     section .th-eq { font-size: var(--t-m); }
-    .stat-row .stat span { font-size: var(--t-xs) !important; }
-    .stat-row .stat b { font-size: var(--t-l); }
+    .stat-row { grid-template-columns: 1fr !important; gap: 8px; }
+    .stat-row .stat { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: center; padding: 10px 14px; }
+    .stat-row .stat span { font-size: var(--t-s) !important; grid-column: 1; }
+    .stat-row .stat b { font-size: var(--t-l); grid-column: 2; grid-row: 1 / span 2; }
   }
 
 </style>
@@ -1271,7 +1273,7 @@ const NOISE = { s: [".1", ".2", ".35", ".5", "1", "1.5", "2", "2.5", "4"],
 const NOISE_SD = { Cube: [2.8, 2.5, 2.4, 2.0, 1.4, 2.1, 2.7, 1.5, 1.0], Reacher: [3.3, 2.6, 1.9, 2.7, 2.6, 1.6, 3.1, 2.6, 4.0], PushT: [1.4, 1.2, 1.5, 1.2, 1.5, 1.5, 2.5, 2.4, 2.6] };
 const TC = { Cube: P("m1"), Reacher: P("m3"), PushT: P("m2") };
 plot($("#noise"), {
-  w: 360, h: 220, xs: NOISE.s, xl: "σ=", lo: -8, hi: 12, ticks: [-8, -4, 0, 4, 8, 12], zero: true, fmt: (v) => (v > 0 ? "+" : "") + v + " pt",
+  w: 360, h: 220, xs: NOISE.s, xName: "σ=", lo: -8, hi: 12, ticks: [-8, -4, 0, 4, 8, 12], zero: true, fmt: (v) => (v > 0 ? "+" : "") + v + " pt",
   vrefs: [{ i: 5, label: "≥ 0 up to σ = 1.5", end: true, top: true }],
   series: ["Cube", "Reacher", "PushT"].map(t => ({ name: t, vals: NOISE[t], band: NOISE_SD[t], c: TC[t] })),
   aria: "Gain over Original under increasing IDM output noise, PLDM",
@@ -1318,16 +1320,16 @@ plot($("#lam"), {
   const rows = [["PushT", "PLDM", 70.3, 91.0], ["PushT", "DINO-WM", 67.5, 89.2], ["PushT", "Le-WM", 68.1, 89.8],
     ["Reacher", "PLDM", 32.1, 49.9], ["Reacher", "DINO-WM", 22.8, 34.8], ["Reacher", "Le-WM", 34.2, 54.6],
     ["Cube", "PLDM", 75.3, 95.9], ["Cube", "DINO-WM", 79.5, 95.9], ["Cube", "Le-WM", 91.1, 98.4]];
-  const w = 380, l = 118, r = 44, tp = 10, rh = 24, gapT = 10, bt = 26;
-  const h = tp + rows.length * rh + 2 * gapT + bt, X = (v) => l + v / 100 * (w - l - r);
-  const Yc = (i) => tp + i * rh + Math.floor(i / 3) * gapT + rh / 2;
+  const w = 380, l = 92, r = 44, tp = 10, rh = 24, gapT = 22, bt = 26;
+  const h = tp + rows.length * rh + 3 * gapT + bt, X = (v) => l + v / 100 * (w - l - r);
+  const Yc = (i) => tp + i * rh + (Math.floor(i / 3) + 1) * gapT + rh / 2;
   let g = "";
   [0, 25, 50, 75, 100].forEach(v => g += `<line x1="${X(v)}" x2="${X(v)}" y1="${tp}" y2="${h - bt}" stroke="${P("grid")}"/><text x="${X(v)}" y="${h - 8}" text-anchor="middle">${v}</text>`);
   g += `<line x1="${X(5)}" x2="${X(5)}" y1="${tp}" y2="${h - bt}" stroke="${P("ink-3")}" stroke-dasharray="3 3"/>`;
   rows.forEach(([t, m, o, a], i) => {
     const y = Yc(i);
-    if (i % 3 === 0) g += `<text x="0" y="${y + 4}" style="fill:${P("ink")};font-weight:600">${t}</text>`;
-    g += `<text x="${l - 8}" y="${y + 4}" text-anchor="end">${m}</text>`;
+    if (i % 3 === 0) g += `<text x="0" y="${y - rh / 2 - 4}" style="fill:${P("ink")};font-weight:600">${t}</text>`;
+    g += `<text x="0" y="${y + 4}">${m}</text>`;
     g += `<line x1="${X(o)}" x2="${X(a)}" y1="${y}" y2="${y}" stroke="${P("ours")}" stroke-width="2" opacity=".35"/>`;
     g += `<circle cx="${X(o)}" cy="${y}" r="5" fill="${P("orig")}"/><circle cx="${X(a)}" cy="${y}" r="5" fill="${P("ours")}"/>`;
     g += `<text x="${w - 2}" y="${y + 4}" text-anchor="end" style="fill:${P("ours")};font-weight:600">+${(a - o).toFixed(1)}</text>`;
@@ -1376,7 +1378,7 @@ plot($("#lam"), {
     ts.forEach(t => count[t.dataset.fs] = (count[t.dataset.fs] || 0) + 1);
     const base = +Object.entries(count).sort((a, b) => b[1] - a[1])[0][0];
     const scale = w / vb.width, k = Math.min(HI, Math.max(LO, TARGET / (base * scale)));
-    ts.forEach(t => t.style.fontSize = (t.dataset.fs * k).toFixed(2) + "px");
+    ts.forEach(t => t.style.fontSize = Math.max(t.dataset.fs * k, 11 / scale).toFixed(2) + "px");
   };
   let raf = 0;
   const all = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => document.querySelectorAll("main svg").forEach(fit)); };
