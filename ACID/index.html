@@ -346,6 +346,8 @@
   .q-call { align-self: center; border-left: 2px solid var(--ours-soft); padding-left: 14px; font-size: 15px; color: var(--ink-2); }
   .q-call p { margin: 0 0 10px; } .q-call b { display: block; color: var(--ink); font-family: var(--display); font-weight: 600; }
   .qwide { grid-column: 1 / -1; }
+  .q-read { display: grid; gap: 14px; align-content: center; }
+  .q-read .stat b { font-size: 21px; }
   @media (max-width: 720px) { .qgrid { grid-template-columns: 1fr; } }
   .an-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
   @media (max-width: 960px) { .theory, .an-grid { grid-template-columns: 1fr; } }
@@ -714,6 +716,11 @@
   </div>
   <div class="an-grid">
     <div class="card chart" id="noise"></div>
+    <div class="q-read">
+      <div class="stat"><span>σ ≤ 1.5 × action std</span><b>Gain ≥ 0</b><span>on all three tasks</span></div>
+      <div class="stat"><span>σ = 1, an error as large as the actions' own spread</span><b>≈ +3 / +3 / 0 pt</b><span>Cube / Reacher / PushT</span></div>
+      <div class="stat"><span>σ ≥ 2</span><b>Gain turns negative</b><span>on all three tasks</span></div>
+    </div>
   </div>
 </div></section>
 
@@ -1211,7 +1218,7 @@ plot($("#noise"), {
 // Table 7 (right): gain over Original vs. λ at N = 300.
 const LAM = { xs: [0.01, 0.02, 0.03, 0.07, 0.1], "Le-WM": [3.3, 6.0, 4.7, 11.3, 10.0], PLDM: [2.7, 7.3, 8.0, 9.3, 12.0], "DINO-WM": [0.6, 4.6, 4.6, 4.6, 0.6] };
 plot($("#lam"), {
-  w: 360, h: 220, xs: LAM.xs, xl: "λ=", lo: -2, hi: 14, ticks: [0, 4, 8, 12], zero: true, fmt: (v) => "+" + v + " pt",
+  w: 360, h: 220, r: 22, xs: LAM.xs, xl: "λ=", lo: -2, hi: 14, ticks: [0, 4, 8, 12], zero: true, fmt: (v) => "+" + v + " pt",
   series: MODELS.map(m => ({ name: m, vals: LAM[m], c: MC[m] })),
   aria: "Gain over Original on Cube versus lambda",
   head: `<h4>Robust to λ · Cube</h4><p class="note" style="margin:0 0 8px">Gain (pt) over Original across a 10× range of λ, N = 300. Positive at every value for every model.</p>
@@ -1224,13 +1231,13 @@ plot($("#lam"), {
     "Le-WM": { v: [6.7, 12.7, 16.0, 10.7, 18.0, 19.3], s: [9.5, 8.1, 5.3, 4.6, 8.0, 4.6] },
     PLDM: { v: [8.0, 2.7, 12.7, 12.0, 10.0, 23.3], s: [9.2, 12.9, 13.6, 9.2, 13.1, 1.2] } };
   const w = 360, h = 220, l = 30, r = 6, tp = 14, bt = 42, max = 36, Y = (v) => tp + (1 - v / max) * (h - tp - bt);
-  const groups = ["Le-WM", "PLDM"], gw = (w - l - r) / 2, bw = 20, gp = 4;
+  const groups = ["Le-WM", "PLDM"], gw = (w - l - r) / 2, bw = 19, gp = 4, sep = 10;
   let g = "";
   [0, 10, 20, 30].forEach(v => g += `<line x1="${l}" x2="${w - r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${P("grid")}"/><text x="${l - 6}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`);
   groups.forEach((m, k) => {
-    const x0 = l + gw * k + (gw - (6 * bw + 5 * gp)) / 2;
+    const x0 = l + gw * k + (gw - (6 * bw + 5 * gp + sep)) / 2;
     W[m].v.forEach((v, i) => {
-      const x = x0 + i * (bw + gp), ours = i === 5, c = ours ? P("ours") : P("orig");
+      const x = x0 + i * (bw + gp) + (i === 5 ? sep : 0), ours = i === 5, c = ours ? P("ours") : P("orig");
       g += `<rect class="bar" x="${x}" y="${Y(v)}" width="${bw}" height="${Y(0) - Y(v)}" rx="3" fill="${c}" data-tip="<b>${m}</b><br>${ours ? "Adaptive w<sub>a</sub> = λ·σ<sub>g</sub>/σ<sub>a</sub>" : "Constant w<sub>a</sub> = " + W.labels[i]}: +${v} ± ${W[m].s[i]}"/>`;
       g += `<line x1="${x + bw / 2}" x2="${x + bw / 2}" y1="${Y(Math.min(max, v + W[m].s[i]))}" y2="${Y(Math.max(0, v - W[m].s[i]))}" stroke="${P("ink")}" opacity=".4"/>`;
       g += `<text x="${x + bw / 2}" y="${h - bt + 14}" text-anchor="middle" style="${ours ? `fill:${P("ours")};font-weight:600` : ""}">${W.labels[i]}</text>`;
