@@ -399,7 +399,14 @@
   .th-parts .par::marker { color: var(--par); } .th-parts .perp::marker { color: var(--perp); }
   .th-parts b { font-family: var(--math); font-style: italic; font-weight: 600; }
   .th-fig { margin: 0; }
-  .th-grid.low .th-fig { max-width: 360px; justify-self: center; }
+  /* one robot-scene width for every animation: --scene per panel */
+  .th-block { --scene: 320px; }
+  .th-grid.top { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+  .th-grid.low { grid-template-columns: minmax(0, 1fr) var(--scene); gap: 40px; }
+  .th-anim { width: 100%; max-width: var(--scene); justify-self: center; }
+  .th-anim.pair { max-width: calc(2 * var(--scene)); margin: 22px auto 0; }
+  .th-anim.pair img.gif { margin-top: 0; }
+  .th-defs p, .th-parts li, .th-take li, .th-fig figcaption { text-wrap: pretty; }
   .th-grid.low .th-fig img.gif { margin-top: 0; }
   .th-fig img { display: block; width: 100%; height: auto; }
   .th-fig img.gif { border-radius: 8px; margin-top: 10px; }
@@ -414,7 +421,7 @@
   .th-take { margin: 0; padding-left: 1.2em; display: grid; gap: 10px; font-size: 16px; }
   .th-take.wide { margin-top: 14px; }
   .th-take .n { font-family: var(--math); margin-right: 4px; }
-  @media (max-width: 900px) { .th-grid { grid-template-columns: 1fr; gap: 18px; } .th-eq { font-size: 17px; justify-content: flex-start; } }
+  @media (max-width: 900px) { .th-grid, .th-grid.top, .th-grid.low { grid-template-columns: 1fr; gap: 18px; } .th-eq { font-size: 17px; justify-content: flex-start; } }
 
   html { scroll-padding-top: 24px; }
   .shell { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 48px; max-width: 1320px; margin: 0 auto; padding: 0 32px; }
@@ -460,6 +467,7 @@
   /* --- type scale --- */
   :root { --t-xs: 12px; --t-s: 14px; --t-m: 16px; --t-l: 18px; --t-xl: 24px; }
   body { font-size: var(--t-m); line-height: 1.65; }
+  p, li, figcaption, .note { text-wrap: pretty; }
   /* body text: dark, not gray */
   p.lead { font-size: var(--t-l); line-height: 1.6; color: var(--ink); max-width: 680px; }
   section > .wrap > p, section > p, .prop p, .th-def p, .qcard p, .q-call, .side .role { color: var(--ink); }
@@ -631,7 +639,7 @@
 
   <div class="th-block">
     <h3 class="sub">Realizability error and its two parts</h3>
-    <div class="th-grid">
+    <div class="th-grid top">
       <div class="th-defs">
         <div class="th-def"><div class="th-h"><b>Realizability error</b><span class="m">e<sub>t</sub> = ẑ<sub>t+1</sub> − f(ẑ<sub>t</sub>, a<sub>t</sub>)</span></div>
           <p>f: true latent dynamics. The step is realizable if and only if e<sub>t</sub> = 0.</p></div>
@@ -645,11 +653,13 @@
       </div>
       <figure class="th-fig">
         <img src="./static/figures/theory/realizability_geometry.png" alt="Geometry of the realizability error: the ideal IDM projects the predicted state onto the set of reachable states">
-        <img class="gif" src="./static/figures/theory/error_decomposition.gif" alt="Two cases: a wrong-direction prediction changes the inferred action; an object appearing does not">
-        <div class="th-cap2"><span class="par">e<sup>∥</sup>:&nbsp; â ≠ a</span><span class="perp">e<sup>⊥</sup>:&nbsp; â = a</span></div>
         <figcaption>The ideal IDM G<sup>*</sup>(z, z′) = B<sup>+</sup>(z′ − Az) projects ẑ<sub>t+1</sub> onto the reachable set and reads off the action a<sub>t</sub> + B<sup>+</sup>e<sub>t</sub>.</figcaption>
       </figure>
     </div>
+    <figure class="th-fig th-anim pair">
+      <img class="gif" src="./static/figures/theory/error_decomposition.gif" alt="Two cases: a wrong-direction prediction changes the inferred action; an object appearing does not">
+      <div class="th-cap2"><span class="par">e<sup>∥</sup>:&nbsp; â ≠ a</span><span class="perp">e<sup>⊥</sup>:&nbsp; â = a</span></div>
+    </figure>
   </div>
 
   <div class="th-block">
@@ -665,7 +675,7 @@
         <li><span class="n">(ii)</span> <b>Large residual ⇒ large error; small residual ⇒ small error.</b></li>
         <li>It checks <b>every step</b>; the goal cost sees only ẑ<sub>H</sub>, after every error has already propagated into it.</li>
       </ul>
-      <figure class="th-fig">
+      <figure class="th-fig th-anim">
         <img class="gif" src="./static/figures/theory/residual_tracks_error.gif" alt="As the world model's error shrinks, the residual between a and â shrinks with it">
         <figcaption>Illustration: ideal IDM, linear dynamics.</figcaption>
       </figure>
