@@ -407,6 +407,9 @@
   .th-anim { width: 100%; max-width: var(--single); justify-self: center; }
   .th-anim.pair { max-width: var(--pair); margin: 22px auto 0; }
   .th-anim.pair img.gif { margin-top: 0; }
+  .th-cap3 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 6px; }
+  .th-cap3 p { margin: 0; font-size: var(--t-s, 14px); line-height: 1.5; color: var(--ink-2); text-wrap: pretty; }
+  @media (max-width: 640px) { .th-cap3 { gap: 12px; } .th-cap3 p { font-size: 13px; } }
   @media (max-width: 900px) { .th-block { --pair: min(640px, calc(100vw - 40px)); } }
   .th-defs p, .th-parts li, .th-take li, .th-fig figcaption { text-wrap: pretty; }
   .th-grid.low .th-fig img.gif { margin-top: 0; }
@@ -668,6 +671,10 @@
     <figure class="th-fig th-anim pair">
       <img class="gif" src="./static/figures/theory/error_decomposition.gif" alt="Two cases: a wrong-direction prediction changes the inferred action; an object appearing does not">
       <div class="th-cap2"><span class="par">e<sup>∥</sup>:&nbsp; â ≠ a</span><span class="perp">e<sup>⊥</sup>:&nbsp; â = a</span></div>
+      <div class="th-cap3">
+        <p>The action pushes the pot right, but the prediction moves it left. A different action could do that, so the IDM infers that action instead: â points left, and the residual ‖a − â‖ is large.</p>
+        <p>The pot moves right as the action says, but an object also appears. No action can make that happen, so the IDM still infers â = a, and the residual stays at zero.</p>
+      </div>
     </figure>
   </div>
 
